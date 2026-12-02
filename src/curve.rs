@@ -608,7 +608,7 @@ mod tests {
     }
 
     #[test]
-    fn exactly_the_most_points_are_read_and_one_more_is_not() {
+    fn the_most_points_are_counted_without_the_blank_lines_between_them() {
         let three = Config {
             max_points: 3,
             ..Config::default()
