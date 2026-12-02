@@ -6,7 +6,7 @@ EH3D-LAB-BRIDGE is early code on a computer: a Rust library and a command line (
 
 ## Capabilities
 
-The official state of each capability is in `REQUIREMENTS.md`. The register has 31 requirements: 25 implemented, 4 prototype, 2 planned and 0 validated. By progress: 25 done, 4 partial, 1 pending and 1 blocked. This page never states a state that `REQUIREMENTS.md` does not.
+The official state of each capability is in `REQUIREMENTS.md`. The register has 32 requirements: 26 implemented, 4 prototype, 2 planned and 0 validated. By progress: 26 done, 4 partial, 1 pending and 1 blocked. This page never states a state that `REQUIREMENTS.md` does not.
 
 ## Open questions
 
@@ -21,7 +21,7 @@ The official state of each capability is in `REQUIREMENTS.md`. The register has 
 
 ## Known technical debt and omitted tests
 
-* 91 tests of the Rust code (nine of them keep this register true) and the 68 of the base (65 of them test the shared tools of the base); the Rust tests build their own curves and records and never touch real data.
+* 93 tests of the Rust code (nine of them keep this register true) and the 68 of the base (65 of them test the shared tools of the base); the Rust tests build their own curves and records and never touch real data.
 * Eight of the tests run the simulated bench (`tests/simulation.rs`).
 * Not tested: files from real instruments.
 * `cargo deny` is not run yet.

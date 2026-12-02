@@ -72,7 +72,9 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriErro
             return Err(None);
         }
         let text = read_bytes(Path::new(&args[1]), 1024 * 1024).map_err(Some)?;
-        config = Config::parse(&String::from_utf8_lossy(&text)).map_err(Some)?;
+        // replacing the bytes that are not text would read a setting that is not the one that was written
+        let text = String::from_utf8(text).map_err(|_| Some(LbriError::ConfigNotText))?;
+        config = Config::parse(&text).map_err(Some)?;
         args.drain(..2);
     }
     let bytes = |path: &str| read_bytes(Path::new(path), config.max_file_bytes).map_err(Some);
@@ -397,5 +399,48 @@ mod tests {
         let (code, _, err) = run_args(&["compare", &volts]);
         assert_eq!(code, 2);
         assert!(err.contains("Exit codes"), "{err}");
+    }
+
+    #[test]
+    fn a_settings_file_with_bytes_that_are_not_text_is_refused_and_not_read_with_replacements() {
+        let dir = tempfile::tempdir().unwrap();
+        let curve = file(&dir, "m.csv", "x[s],y[V]\n0,1\n1,2\n");
+        let good = "tolerance = 5\nmeasurement_uncertainty = 0.1\nsimulation_uncertainty = 0.1\n";
+        // the same text with a letter written in Latin-1 in a comment: one byte that is not UTF-8
+        let mut latin1 = good.as_bytes().to_vec();
+        latin1.extend_from_slice(b"# caf\xe9\n");
+        let bad = dir.path().join("latin1.cfg");
+        fs::write(&bad, &latin1).unwrap();
+        let (code, out, err) = run_args(&["--config", bad.to_str().unwrap(), "import", &curve]);
+        assert_eq!(code, 2, "{out}");
+        assert!(out.is_empty(), "{out}");
+        assert_eq!(err.lines().count(), 1, "{err}");
+        assert!(
+            err.starts_with("error: the settings file is not UTF-8 text"),
+            "{err}"
+        );
+        // the same letter written in UTF-8 is read
+        let ok = file(&dir, "utf8.cfg", &format!("{good}# café\n"));
+        assert_eq!(run_args(&["--config", &ok, "import", &curve]).0, 0);
+    }
+
+    #[test]
+    fn a_settings_file_that_is_not_text_is_refused_before_its_values_are_judged() {
+        let dir = tempfile::tempdir().unwrap();
+        let curve = file(&dir, "m.csv", "x[s],y[V]\n0,1\n1,2\n");
+        // a stray byte inside a value, and a file in UTF-16 (a byte order mark of that encoding and zeros between the letters)
+        let inside_a_value = b"tolerance = 5\xff\n".to_vec();
+        let utf16: Vec<u8> = [0xff_u8, 0xfe]
+            .into_iter()
+            .chain("tolerance = 5\n".bytes().flat_map(|b| [b, 0]))
+            .collect();
+        for (name, bytes) in [("value.cfg", inside_a_value), ("utf16.cfg", utf16)] {
+            let path = dir.path().join(name);
+            fs::write(&path, &bytes).unwrap();
+            let (code, _, err) = run_args(&["--config", path.to_str().unwrap(), "import", &curve]);
+            assert_eq!(code, 2, "{name}");
+            assert!(err.contains("not UTF-8 text"), "{name}: {err}");
+            assert!(!err.contains("bad value"), "{name}: {err}");
+        }
     }
 }
