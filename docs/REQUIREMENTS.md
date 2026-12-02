@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because nothing of this program has been run with a real instrument or a real bench.
 
-The register has 31 requirements: 25 implemented, 4 prototype, 2 planned and 0 validated. By progress: 25 done, 4 partial, 1 pending and 1 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 32 requirements: 26 implemented, 4 prototype, 2 planned and 0 validated. By progress: 26 done, 4 partial, 1 pending and 1 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -60,3 +60,9 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | LBRI-029 | Lost points leave a valid file with a gap that is not filled in. | implemented | done | simulator | `simulation::lost_points_leave_a_valid_file_with_a_gap_that_is_not_filled_in` | - |
 | LBRI-030 | A record made from the clean file does not accept the cut one. | implemented | done | simulator | `simulation::a_record_made_from_the_clean_file_does_not_accept_the_cut_one` | - |
 | LBRI-031 | Read the files that a real instrument writes. | planned | blocked | none | `planned:instrument_files::a_file_of_a_real_instrument_is_read_with_its_units` | Waits for a sample file of a real instrument; until then only the defined CSV format is read. |
+
+## Settings that are not text
+
+| ID | Requirement | State | Progress | Evidence | Test | Limits |
+|---|---|---|---|---|---|---|
+| LBRI-032 | A settings file with bytes that are not UTF-8 text is refused, as a record and a curve are. | implemented | done | host-test | `src/cli::a_settings_file_with_bytes_that_are_not_text_is_refused_and_not_read_with_replacements` | A byte order mark at the start is still accepted. |

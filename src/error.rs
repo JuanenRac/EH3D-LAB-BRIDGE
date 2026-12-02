@@ -29,6 +29,9 @@ pub enum LbriError {
         /// The key as written.
         key: String,
     },
+    /// The settings file holds bytes that are not UTF-8 text.
+    #[error("the settings file is not UTF-8 text")]
+    ConfigNotText,
     /// A curve file does not follow the defined format.
     #[error("{code} line {line}: {what}", code = Code::BadCurve.as_str())]
     BadCurve {
