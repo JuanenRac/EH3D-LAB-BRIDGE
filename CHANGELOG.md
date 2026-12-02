@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.7] - Settings that are not UTF-8 text are refused and far apart points interpolate correctly
+
 - **The test count in the README is the current one:** the README in the eight languages says 93 tests of the Rust code, as the status page does; the translations have no native review.
 - **A settings file with bytes that are not UTF-8 text is refused:** the file was read with every wrong byte replaced by a replacement character, so a setting could be read that is not the one that was written. It now stops with exit code 2 and the message `the settings file is not UTF-8 text`, as a test record and a curve already did. The byte order mark is still accepted.
 - **2 more tests** of the Rust code, for the above: a letter in Latin-1 in a comment (and the same letter in UTF-8, which is read), and a stray byte inside a value and a file in UTF-16.
