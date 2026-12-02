@@ -46,7 +46,13 @@ impl Config {
     /// Parse a settings file (`key = value` lines, `#` comments).
     pub fn parse(text: &str) -> Result<Config, LbriError> {
         let mut config = Config::default();
-        for (index, raw) in text.lines().enumerate() {
+        // the byte order mark that some editors of Windows put at the start of a UTF-8 file is not part of the text
+        for (index, raw) in text
+            .strip_prefix('\u{feff}')
+            .unwrap_or(text)
+            .lines()
+            .enumerate()
+        {
             let line = index + 1;
             let raw = raw.trim();
             if raw.is_empty() || raw.starts_with('#') {
@@ -182,5 +188,56 @@ mod tests {
                 "{bad:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_byte_order_mark_and_windows_line_ends_of_a_settings_file_are_read() {
+        let c = Config::parse("\u{feff}tolerance = 0.5\r\ncoverage_factor = 3\r\n").unwrap();
+        assert_eq!(c.tolerance, Some(0.5));
+        assert_eq!(c.coverage_factor, 3.0);
+        assert_eq!(Config::parse("\u{feff}").unwrap(), Config::default());
+        assert!(Config::parse("tolerance = 1\n\u{feff}coverage_factor = 2\n").is_err());
+    }
+
+    #[test]
+    fn the_numbers_of_the_settings_are_read_as_written_and_the_ranges_are_kept() {
+        for good in [
+            "tolerance = 0",
+            "tolerance = 1e-3",
+            "min_coverage = 1",
+            "min_coverage = 0",
+            "coverage_factor = 1",
+            "measurement_uncertainty = 0",
+        ] {
+            assert!(Config::parse(&format!("{good}\n")).is_ok(), "{good}");
+        }
+        for bad in [
+            "tolerance = -0.1",
+            "tolerance = nan",
+            "tolerance = inf",
+            "tolerance = ",
+            "min_coverage = 1.01",
+            "coverage_factor = 0.99",
+            "coverage_factor = 0",
+            "simulation_uncertainty = -1",
+            "max_points = 0",
+            "max_points = 1.5",
+            "max_file_bytes = -1",
+            "exit_on_unjudged = maybe",
+            "exit_on_unjudged = YES",
+            "= 1",
+        ] {
+            assert!(Config::parse(&format!("{bad}\n")).is_err(), "{bad}");
+        }
+        assert!(
+            !Config::parse("exit_on_unjudged = 0\n")
+                .unwrap()
+                .exit_on_unjudged
+        );
+        assert!(
+            Config::parse("exit_on_unjudged = 1\n")
+                .unwrap()
+                .exit_on_unjudged
+        );
     }
 }

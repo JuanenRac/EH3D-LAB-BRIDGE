@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Two points a long way apart on either side of zero interpolate correctly:** the difference of two numbers near the largest one did not fit, the weight of the interpolation came out as zero and the value at the middle of the span was the value of the first point. The numbers are halved first when the difference does not fit.
+- **A test record or a settings file saved with a byte order mark is read:** editors of Windows put the mark at the start of a UTF-8 file and it was refused (a curve saved that way was already read).
+- **18 more tests** of the Rust code: the interpolation over the whole span of the numbers, every spelling of a number that is not finite or not plain in each column of a curve, the line named for a row with a missing or an extra column, the header that was defined and no other, exactly the most points, a curve of one point, deviations and uncertainties too large to hold, a tolerance of zero, a comparison with nothing in common, the uncertainty of the file over the one of the settings, a record with a field written twice or a hash in capitals, the numbers of the settings, and the byte order mark, a directory, a file that is not text and curves in other units in the command line.
+
 ## [0.0.6] - Records say what was not checked and output lines cannot be forged
 
 - **`record` without the data file says what it did not check:** it printed "0 findings" with no word that the hash had not been compared with any data. It now says so; the exit code does not change.

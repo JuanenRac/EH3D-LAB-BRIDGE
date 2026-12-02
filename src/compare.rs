@@ -362,4 +362,75 @@ mod tests {
         assert_eq!((c.points.len(), c.outside_range), (10, 1));
         assert_eq!(c.verdict, Verdict::Within);
     }
+
+    #[test]
+    fn deviations_too_large_to_hold_stay_outside_and_never_become_a_number_that_passes() {
+        let sim = curve("x[s],y[V]\n0,-1e308\n10,-1e308\n");
+        let meas = curve("x[s],y[V]\n1,1e308\n2,1e308\n");
+        let cfg = Config {
+            tolerance: Some(1.0),
+            measurement_uncertainty: Some(0.1),
+            simulation_uncertainty: Some(0.1),
+            ..Config::default()
+        };
+        let c = compare(&meas, &sim, &cfg).unwrap();
+        assert_eq!(c.verdict, Verdict::Outside);
+        assert!(c.points.iter().all(|p| p.verdict == Verdict::Outside));
+        assert!(c.max_abs_deviation.unwrap() > 1.0);
+        let huge = Config {
+            tolerance: Some(1.0),
+            measurement_uncertainty: Some(1e308),
+            simulation_uncertainty: Some(1e308),
+            ..Config::default()
+        };
+        let c = compare(
+            &curve("x[s],y[V]\n1,1\n"),
+            &curve("x[s],y[V]\n0,0\n10,10\n"),
+            &huge,
+        )
+        .unwrap();
+        assert_eq!(c.verdict, Verdict::Inconclusive);
+    }
+
+    #[test]
+    fn a_tolerance_of_zero_accepts_only_a_deviation_of_zero_with_no_uncertainty() {
+        let sim = curve("x[s],y[V]\n0,0\n10,10\n");
+        let cfg = Config {
+            tolerance: Some(0.0),
+            measurement_uncertainty: Some(0.0),
+            simulation_uncertainty: Some(0.0),
+            ..Config::default()
+        };
+        let exact = compare(&curve("x[s],y[V]\n5,5\n10,10\n"), &sim, &cfg).unwrap();
+        assert_eq!(exact.verdict, Verdict::Within);
+        let off = compare(&curve("x[s],y[V]\n5,5.001\n10,10\n"), &sim, &cfg).unwrap();
+        assert_eq!(off.verdict, Verdict::Outside);
+    }
+
+    #[test]
+    fn an_empty_overlap_compares_nothing_and_says_so_without_a_number_that_means_something() {
+        let sim = curve("x[s],y[V]\n0,0\n1,1\n");
+        let c = compare(&curve("x[s],y[V]\n5,5\n6,6\n"), &sim, &Config::default()).unwrap();
+        assert!(c.points.is_empty());
+        assert_eq!(c.outside_range, 2);
+        assert_eq!((c.max_abs_deviation, c.rms_deviation), (None, None));
+        assert_eq!(c.max_abs_deviation_at, None);
+        assert_eq!(c.coverage, 0.0);
+        assert_eq!(c.verdict, Verdict::Inconclusive);
+    }
+
+    #[test]
+    fn the_measured_uncertainty_of_the_file_wins_over_the_one_of_the_settings() {
+        let sim = curve("x[s],y[V]\n0,0\n10,10\n");
+        let meas = curve("x[s],y[V],u[V]\n5,5,0.5\n");
+        let cfg = Config {
+            tolerance: Some(10.0),
+            measurement_uncertainty: Some(100.0),
+            simulation_uncertainty: Some(0.0),
+            ..Config::default()
+        };
+        let c = compare(&meas, &sim, &cfg).unwrap();
+        // 2 * sqrt(0.5^2 + 0^2): the 100 of the settings is not used
+        assert!((c.points[0].expanded_uncertainty.unwrap() - 1.0).abs() < 1e-12);
+    }
 }

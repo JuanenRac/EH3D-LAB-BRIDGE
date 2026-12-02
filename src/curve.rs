@@ -190,8 +190,20 @@ impl Curve {
             return Some(values[hi]);
         }
         let (x0, x1) = (self.x[hi - 1], self.x[hi]);
-        let t = (x - x0) / (x1 - x0);
-        Some(values[hi - 1] + t * (values[hi] - values[hi - 1]))
+        let (y0, y1) = (values[hi - 1], values[hi]);
+        // two numbers a long way apart on either side of zero have a difference that does not fit: halve them first, or the weight comes out as 0 and the value is wrong
+        let span = x1 - x0;
+        let t = if span.is_finite() {
+            (x - x0) / span
+        } else {
+            (x / 2.0 - x0 / 2.0) / (x1 / 2.0 - x0 / 2.0)
+        };
+        let rise = y1 - y0;
+        Some(if rise.is_finite() {
+            y0 + t * rise
+        } else {
+            y0 * (1.0 - t) + y1 * t
+        })
     }
 }
 
@@ -494,5 +506,126 @@ mod tests {
             Curve::from_csv("x[s],y[V]\n1,1\n2,2\n3,3\n4,4\n", &three),
             Err(LbriError::TooLarge { .. })
         ));
+    }
+
+    #[test]
+    fn two_points_a_long_way_apart_on_either_side_of_zero_still_interpolate() {
+        let c = Curve {
+            x_unit: "s".into(),
+            y_unit: "V".into(),
+            x: vec![-1e308, 1e308],
+            y: vec![-1e308, 1e308],
+            u: Some(vec![0.0, 2.0]),
+        };
+        assert_eq!(c.at(0.0), Some(0.0));
+        assert_eq!(c.at(-1e308), Some(-1e308));
+        assert_eq!(c.at(1e308), Some(1e308));
+        let quarter = c.at(5e307).unwrap();
+        assert!((quarter - 5e307).abs() < 1e293, "{quarter}");
+        assert_eq!(c.u_at(0.0), Some(1.0));
+        assert!(c.at(f64::INFINITY).is_none());
+    }
+
+    #[test]
+    fn numbers_that_are_not_finite_or_not_written_in_the_plain_way_are_refused_in_every_column() {
+        let config = cfg();
+        for bad in [
+            "NaN",
+            "nan",
+            "inf",
+            "-inf",
+            "Infinity",
+            "-infinity",
+            "1e999",
+            "-1e999",
+        ] {
+            for text in [
+                format!("x[s],y[V],u[V]\n{bad},1,0.1\n"),
+                format!("x[s],y[V],u[V]\n0,{bad},0.1\n"),
+                format!("x[s],y[V],u[V]\n0,1,{bad}\n"),
+            ] {
+                assert!(Curve::from_csv(&text, &config).is_err(), "{text:?}");
+            }
+        }
+        for bad in [
+            "0x10",
+            "1_000",
+            "1,5",
+            "--1",
+            "1e",
+            ".",
+            "",
+            " ",
+            "\u{2212}1",
+            "1 2",
+        ] {
+            let text = format!("x[s],y[V]\n0,{bad}\n");
+            assert!(Curve::from_csv(&text, &config).is_err(), "{bad:?}");
+        }
+        for good in ["+1", " 1 ", "1.", ".5", "-0", "1E3", "1e-3"] {
+            let text = format!("x[s],y[V]\n0,{good}\n");
+            assert!(Curve::from_csv(&text, &config).is_ok(), "{good:?}");
+        }
+    }
+
+    #[test]
+    fn a_row_with_a_missing_or_an_extra_column_names_its_line() {
+        let config = cfg();
+        for (text, line) in [
+            ("x[s],y[V]\n0,1\n2\n", 3),
+            ("x[s],y[V]\n0,1\n2,3,4\n", 3),
+            ("x[s],y[V]\n0,1,\n", 2),
+            ("x[s],y[V]\n\n\n0,1\n,\n", 5),
+            ("x[s],y[V],u[V]\n0,1\n", 2),
+        ] {
+            match Curve::from_csv(text, &config) {
+                Err(LbriError::BadCurve { line: found, .. }) => assert_eq!(found, line, "{text:?}"),
+                other => panic!("{text:?}: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn the_header_must_be_exactly_the_one_that_was_defined() {
+        let config = cfg();
+        for bad in [
+            "y[V],x[s]",
+            "x[s],y",
+            "x[],y[V]",
+            "x[ ],y[V]",
+            "x[s],y[V],z[V]",
+            "x[s],y[V],u[A]",
+            "x(s),y(V)",
+            "X[s],y[V]",
+            "x [s],y[V]",
+            "x[s],y[V],u[V],w[V]",
+        ] {
+            let text = format!("{bad}\n0,1\n");
+            assert!(Curve::from_csv(&text, &config).is_err(), "{bad:?}");
+        }
+        let c = Curve::from_csv("x[ s ] , y[ V ]\n0,1\n", &config).unwrap();
+        assert_eq!((c.x_unit.as_str(), c.y_unit.as_str()), ("s", "V"));
+    }
+
+    #[test]
+    fn exactly_the_most_points_are_read_and_one_more_is_not() {
+        let three = Config {
+            max_points: 3,
+            ..Config::default()
+        };
+        assert!(Curve::from_csv("x[s],y[V]\n1,1\n2,2\n3,3\n", &three).is_ok());
+        assert!(Curve::from_csv("x[s],y[V]\n1,1\n2,2\n3,3\n4,4\n", &three).is_err());
+        // blank lines are not points
+        assert!(Curve::from_csv("x[s],y[V]\n\n1,1\n\n2,2\n\n3,3\n\n", &three).is_ok());
+    }
+
+    #[test]
+    fn a_curve_of_one_point_is_read_written_and_interpolated_at_that_point_only() {
+        let c = Curve::from_csv("x[s],y[V]\n2,5\n", &cfg()).unwrap();
+        assert_eq!(c.at(2.0), Some(5.0));
+        assert_eq!(c.at(2.0000001), None);
+        assert_eq!(c.at(1.9999999), None);
+        assert_eq!(c.at(f64::NAN), None);
+        assert_eq!(Curve::from_csv(&c.to_csv(), &cfg()).unwrap(), c);
     }
 }

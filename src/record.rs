@@ -48,6 +48,8 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
 impl TestRecord {
     /// Read a record from JSON (unknown fields are refused).
     pub fn from_json(text: &str) -> Result<TestRecord, LbriError> {
+        // the byte order mark that some editors of Windows put at the start of a UTF-8 file is not part of the text
+        let text = text.strip_prefix('\u{feff}').unwrap_or(text);
         // a JSON array would be read as a list of the fields in order, so only an object is a record
         if !text.trim_start().starts_with('{') {
             return Err(LbriError::BadJson("a JSON object was expected".into()));
@@ -315,5 +317,51 @@ mod tests {
             TestRecord::from_json(&text),
             Err(LbriError::BadJson(_))
         ));
+    }
+
+    #[test]
+    fn a_record_saved_with_a_byte_order_mark_is_read() {
+        let r = record(b"x");
+        let text = format!("\u{feff}{}", r.to_json());
+        assert_eq!(TestRecord::from_json(&text).unwrap(), r);
+        assert!(TestRecord::from_json(&format!("\u{feff}{text}")).is_err());
+        assert!(TestRecord::from_json("\u{feff}").is_err());
+    }
+
+    #[test]
+    fn a_field_written_twice_a_hash_in_capitals_and_a_hash_of_the_wrong_length_are_refused() {
+        let r = record(b"x");
+        let twice = r.to_json().replacen(
+            "\"quantity\"",
+            "\"instrument\": \"another\",\n  \"quantity\"",
+            1,
+        );
+        assert!(matches!(
+            TestRecord::from_json(&twice),
+            Err(LbriError::BadJson(_))
+        ));
+        for bad in [
+            r.data_sha256.to_uppercase(),
+            r.data_sha256[..63].to_string(),
+            format!("{}0", r.data_sha256),
+            format!("{}g", &r.data_sha256[..63]),
+            String::new(),
+        ] {
+            let mut changed = r.clone();
+            changed.data_sha256 = bad.clone();
+            let found = changed.check(Some(b"x"));
+            assert_eq!(found.len(), 1, "{bad:?}");
+            assert_eq!(found[0].subject, "data_sha256");
+            assert_eq!(found[0].code, Code::IncompleteRecord, "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn a_condition_that_is_only_blanks_and_a_name_of_only_blanks_are_empty() {
+        let mut r = record(b"x");
+        r.conditions = vec!["supply 5 V".into(), " \t ".into()];
+        r.data_file = "\n".into();
+        let subjects: Vec<&str> = r.check(None).iter().map(|f| f.subject).collect();
+        assert_eq!(subjects, vec!["conditions", "data_file"]);
     }
 }
