@@ -341,4 +341,61 @@ mod tests {
         assert_eq!(err.lines().count(), 1, "{err}");
         assert!(err.contains("forged"), "{err}");
     }
+
+    #[test]
+    fn a_curve_a_record_and_a_settings_file_saved_with_a_byte_order_mark_are_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let data = "x[s],y[V]\n0,1\n1,2\n";
+        let m = file(&dir, "m.csv", &format!("\u{feff}{data}"));
+        let s = file(&dir, "s.csv", data);
+        let cfg = file(
+            &dir,
+            "c.cfg",
+            "\u{feff}tolerance = 5\nmeasurement_uncertainty = 0.1\nsimulation_uncertainty = 0.1\n",
+        );
+        let record = format!(
+            "{{\"instrument\":\"i\",\"conditions\":[\"c\"],\"quantity\":\"q\",\"data_file\":\"d.csv\",\"data_sha256\":\"{}\"}}",
+            sha256_hex(data.as_bytes())
+        );
+        let r = file(&dir, "r.json", &format!("\u{feff}{record}"));
+        let d = file(&dir, "d.csv", data);
+        assert_eq!(run_args(&["import", &m]).0, 0);
+        assert_eq!(run_args(&["--config", &cfg, "compare", &m, &s]).0, 0);
+        assert_eq!(run_args(&["record", &r, &d]).0, 0);
+    }
+
+    #[test]
+    fn a_directory_and_a_file_that_is_not_text_exit_2_with_one_line() {
+        let dir = tempfile::tempdir().unwrap();
+        let binary = dir.path().join("binary.csv");
+        fs::write(&binary, [0xff_u8, 0xfe, 0x00, 0x7b]).unwrap();
+        let folder = dir.path().to_str().unwrap();
+        let binary = binary.to_str().unwrap();
+        for list in [
+            vec!["import", folder],
+            vec!["import", binary],
+            vec!["compare", binary, binary],
+            vec!["record", binary],
+            vec!["record", folder],
+            vec!["--config", folder, "import", binary],
+        ] {
+            let (code, out, err) = run_args(&list);
+            assert_eq!(code, 2, "{list:?} {out}");
+            assert!(err.starts_with("error: "), "{err}");
+            assert_eq!(err.lines().count(), 1, "{err}");
+        }
+    }
+
+    #[test]
+    fn curves_in_other_units_exit_2_and_a_missing_second_file_is_a_usage_error() {
+        let dir = tempfile::tempdir().unwrap();
+        let volts = file(&dir, "v.csv", "x[s],y[V]\n0,1\n1,2\n");
+        let amps = file(&dir, "a.csv", "x[s],y[A]\n0,1\n1,2\n");
+        let (code, _, err) = run_args(&["compare", &volts, &amps]);
+        assert_eq!(code, 2);
+        assert_eq!(err.lines().count(), 1, "{err}");
+        let (code, _, err) = run_args(&["compare", &volts]);
+        assert_eq!(code, 2);
+        assert!(err.contains("Exit codes"), "{err}");
+    }
 }
