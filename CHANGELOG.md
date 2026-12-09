@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The validation of the repository refuses the address of a real machine of the workshop:** `tools/ci_validate.py` (the shared copy) fails when a tracked file holds it and asks for an address of the documentation range (192.0.2.0/24).
+
 ## [0.0.7] - Settings that are not UTF-8 text are refused and far apart points interpolate correctly
 
 - **The test count in the README is the current one:** the README in the eight languages says 93 tests of the Rust code, as the status page does; the translations have no native review.
