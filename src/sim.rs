@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-LAB-BRIDGE - src/sim.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! A simulated bench: it writes the file an instrument would export, with the failures such files really have.
 //!

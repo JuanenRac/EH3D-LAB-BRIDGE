@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-LAB-BRIDGE - src/record.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The test record: which instrument, under which conditions, with which data. It is stored as JSON so a test can be repeated from it.
 

@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-LAB-BRIDGE - tests/simulation.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! The simulated bench: what the readers and the comparison do with the files it writes, with the failures a bench has, and that they work again
 //! with the next clean file. Fixed seeds and no clock: every test gives the same result on every computer.
 
