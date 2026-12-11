@@ -19,6 +19,7 @@ pub mod compare;
 pub mod config;
 pub mod curve;
 pub mod error;
+pub mod link;
 pub mod record;
 pub mod sim;
 

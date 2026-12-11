@@ -46,14 +46,14 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Verificações do repositório | 🟡 | A verificação do repositório, a das imagens e os 68 testes da base correm na CI e passam. |
-| Testes | 🟡 | Os 93 testes do código Rust e os 68 da base passam num computador. Usam apenas curvas e registos feitos pelos próprios testes. |
+| Testes | 🟡 | Os 123 testes do código Rust e os 68 da base passam num computador. Usam apenas curvas e registos feitos pelos próprios testes. |
 | Hardware real | 🟠 | Não foi executado em nenhuma máquina nem placa: nada aqui foi experimentado em hardware. |
-| Função planeada | 🟠 | Escrito: o formato CSV com unidades, o registo de ensaio rejeitado sem instrumento, a comparação com interpolação, desvio, incerteza e um veredicto dentro, fora ou inconclusivo. Por escrever: ficheiros de instrumentos reais e a ligação ao passaporte técnico. |
-| Requisitos | 🟠 | 5 dos 6 requisitos estão em protótipo; a ligação ao passaporte técnico está apenas planeada. Nenhum está validado e nenhuma tolerância foi definida numa bancada real. |
+| Função planeada | 🟠 | Escrito: o formato CSV com unidades, o registo de ensaio rejeitado sem instrumento, a comparação com interpolação, desvio, incerteza e um veredicto dentro, fora ou inconclusivo. Por escrever: ficheiros de instrumentos reais. |
+| Requisitos | 🟠 | Os 6 requisitos estão em protótipo; a ligação ao passaporte técnico está escrita (um registo é citado pelo seu hash) e só correu com dados feitos pelos testes. Nenhum está validado e nenhuma tolerância foi definida numa bancada real. |
 
 ## 🎯 Visão geral
 
-* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que leem uma curva medida (`import`), a comparam com uma simulada (`compare`) e verificam um registo de ensaio com o seu ficheiro de dados (`record`). **Planeado:** ficheiros de instrumentos reais, a ligação ao passaporte técnico e um tipo de tarefa do servidor.
+* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que leem uma curva medida (`import`), a comparam com uma simulada (`compare`) e verificam um registo de ensaio com o seu ficheiro de dados (`record`). Imprime também a entrada que cita um registo de ensaio na lista de verificações de um passaporte técnico e diz se um passaporte o cita (`link`, `link-check`): a entrada leva o hash do registo, por isso um registo alterado depois de citado distingue-se de um nunca citado. **Planeado:** ficheiros de instrumentos reais, uma secção de registos no próprio passaporte e um tipo de tarefa do servidor.
 
 ## 🧩 Papel no EH3D
 

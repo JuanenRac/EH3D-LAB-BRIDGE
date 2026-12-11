@@ -27,7 +27,7 @@ The bridge between the simulation and the laboratory: it correlates the data set
 
 * **It reads:** a curve (CSV with units in the header), the record of a test (JSON) and a settings file (the tolerance, the coverage factor, default uncertainties and the size limits).
 * **It writes:** the summary, the hash and the comparison it is asked to print, to the standard output; it never writes to the files it reads.
-* **It is read by:** nothing reads it yet: the technical passport will cite a record by hash once the link is written.
+* **It is read by:** the technical passport, which cites a record by its hash as one entry of its list of checks (the entry is printed by `link` and checked by `link-check`).
 * **It depends on:** nothing of the suite at build time; the simulation results come from EH3D-PHOENIX-PCB and the container from EH3D-COMMON.
 
 ## What it never decides

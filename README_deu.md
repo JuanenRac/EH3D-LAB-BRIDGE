@@ -46,14 +46,14 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 68 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 93 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Kurven und Protokolle der Tests selbst. |
+| Tests | 🟡 | Die 123 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Kurven und Protokolle der Tests selbst. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
-| Geplante Funktion | 🟠 | Geschrieben: das CSV-Format mit Einheiten, das ohne Gerät abgelehnte Prüfprotokoll, der Vergleich mit Interpolation, Abweichung, Unsicherheit und einem Urteil innerhalb, außerhalb oder nicht eindeutig. Nicht geschrieben: Dateien echter Messgeräte und die Verbindung zum technischen Pass. |
-| Anforderungen | 🟠 | 5 der 6 Anforderungen sind im Prototyp; die Verbindung zum technischen Pass ist nur geplant. Keine ist validiert, und an einem echten Messplatz wurde keine Toleranz festgelegt. |
+| Geplante Funktion | 🟠 | Geschrieben: das CSV-Format mit Einheiten, das ohne Gerät abgelehnte Prüfprotokoll, der Vergleich mit Interpolation, Abweichung, Unsicherheit und einem Urteil innerhalb, außerhalb oder nicht eindeutig. Nicht geschrieben: Dateien echter Messgeräte. |
+| Anforderungen | 🟠 | Die 6 Anforderungen sind im Prototyp; die Verbindung zum technischen Pass ist geschrieben (ein Protokoll wird über seinen Hash zitiert) und lief nur mit Daten, die die Tests erzeugen. Keine ist validiert, und an einem echten Messplatz wurde keine Toleranz festgelegt. |
 
 ## 🎯 Überblick
 
-* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die eine gemessene Kurve lesen (`import`), mit einer simulierten vergleichen (`compare`) und ein Prüfprotokoll gegen seine Datendatei prüfen (`record`). **Geplant:** Dateien echter Messgeräte, die Verbindung zum technischen Pass und eine Art Serveraufgabe.
+* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die eine gemessene Kurve lesen (`import`), mit einer simulierten vergleichen (`compare`) und ein Prüfprotokoll gegen seine Datendatei prüfen (`record`). Es gibt auch den Eintrag aus, der ein Prüfprotokoll in der Liste der Prüfungen eines technischen Passes zitiert, und sagt, ob ein Pass es zitiert (`link`, `link-check`): der Eintrag trägt den Hash des Protokolls, sodass ein nach dem Zitieren geändertes Protokoll von einem nie zitierten unterschieden wird. **Geplant:** Dateien echter Messgeräte, ein Abschnitt für Protokolle im Pass selbst und eine Art Serveraufgabe.
 
 ## 🧩 Rolle in EH3D
 

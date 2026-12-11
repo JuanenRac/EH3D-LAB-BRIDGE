@@ -24,6 +24,8 @@ eh3d-lab-bridge [--config FILE] <command>
   import <curve.csv>                       read a measured curve (header x[unit],y[unit] and optionally u[unit]) and print its summary and SHA-256
   compare <measured.csv> <simulated.csv>   deviation of the measured curve from the simulated one, with its uncertainty, as JSON
   record <record.json> [data.csv]          check a test record (instrument, conditions, quantity, hash); with the data file, check the hash too
+  link <record.json>                       print the entry that cites the record in the list of checks of a technical passport (the hash of the record)
+  link-check <record.json> <passport.json> say whether the passport cites the record, or cites it with other content (exit 1 when it does not)
 
 The tolerance and the uncertainties come only from the settings file; without a tolerance the comparison is not judged.
 Exit codes: 0 done, 1 findings or outside the tolerance, 2 unusable input, 3 compared but not judged (see exit_on_unjudged).
@@ -156,8 +158,48 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriErro
             let _ = writeln!(out, "# {} findings", findings.len());
             Ok(if findings.is_empty() { 0 } else { 1 })
         }
+        ["link", path] => {
+            let record = load_record(&bytes(path)?)?;
+            let entry = crate::link::entry(&record).map_err(Some)?;
+            let text = serde_json::to_string_pretty(&entry)
+                .map_err(|e| Some(LbriError::BadJson(e.to_string())))?;
+            let _ = writeln!(out, "{text}");
+            Ok(0)
+        }
+        ["link-check", record_path, passport_path] => {
+            let record = load_record(&bytes(record_path)?)?;
+            let passport = String::from_utf8(bytes(passport_path)?).map_err(|_| {
+                Some(LbriError::BadJson(
+                    "the passport: the file is not UTF-8 text".into(),
+                ))
+            })?;
+            match crate::link::link_status(&passport, &record).map_err(Some)? {
+                crate::link::Link::Cited => {
+                    let _ = writeln!(out, "cited: the passport cites this record");
+                    Ok(0)
+                }
+                crate::link::Link::Changed => {
+                    let _ = writeln!(
+                        out,
+                        "changed: the passport cites a record of this data file with other content (the record changed after it was cited)"
+                    );
+                    Ok(1)
+                }
+                crate::link::Link::NotCited => {
+                    let _ = writeln!(out, "not cited: the passport does not cite this record");
+                    Ok(1)
+                }
+            }
+        }
         _ => Err(None),
     }
+}
+
+/// A record from the bytes of its file; bytes that are not text are refused, not replaced.
+fn load_record(raw: &[u8]) -> Result<TestRecord, Option<LbriError>> {
+    let text = std::str::from_utf8(raw)
+        .map_err(|_| Some(LbriError::BadJson("the file is not UTF-8 text".into())))?;
+    TestRecord::from_json(text).map_err(Some)
 }
 
 #[cfg(test)]
