@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because nothing of this program has been run with a real instrument or a real bench.
 
-The register has 32 requirements: 26 implemented, 4 prototype, 2 planned and 0 validated. By progress: 26 done, 4 partial, 1 pending and 1 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 32 requirements: 26 implemented, 5 prototype, 1 planned and 0 validated. By progress: 26 done, 5 partial, 0 pending and 1 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -24,7 +24,7 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | LBRI-003 | Compare a measured and a simulated curve with a stated tolerance. | prototype | partial | host-test | `src/compare::a_known_offset_is_recovered` | Linear interpolation of the simulated curve at the measured points, checked with synthetic curves with a known offset; the tolerance comes only from the settings and there is no default. |
 | LBRI-004 | A measurement record needs an instrument, a condition, a quantity and a data file. | implemented | done | host-test | `src/record::a_record_without_an_instrument_is_rejected` | - |
 | LBRI-005 | Carry the uncertainty through the comparison. | prototype | partial | host-test | `src/compare::the_uncertainty_decides_between_within_inconclusive_and_outside` | The expanded uncertainty is the coverage factor times the root of the sum of the squares of the two uncertainties; the values come from the file or the settings and nobody has characterised a bench. |
-| LBRI-006 | Link a record to the technical passport. | planned | pending | none | `planned:passport::the_passport_cites_a_record_by_hash` | Not written: it needs the passport to carry a section for records. |
+| LBRI-006 | Link a record to the technical passport. | prototype | partial | host-test | `src/link::a_record_that_changed_after_it_was_cited_is_told_apart_from_one_never_cited` | The `link` command prints the entry that cites a record in the list of checks of a passport (the name `lab-record:` and the data file, the verdict `recorded` and the SHA-256 of the record) and `link-check` says whether a passport cites it, cites it with other content or does not cite it; an incomplete record is not cited. The passport has no section of its own for records yet and only its list of checks is read, so nothing has been run against a passport written by the passport tool. |
 | LBRI-007 | The hash of a record is the known SHA-256 of its data. | implemented | done | host-test | `src/record::the_hash_is_the_known_sha256` | - |
 | LBRI-008 | Changed data gives a hash mismatch. | implemented | done | host-test | `src/record::changed_data_gives_a_hash_mismatch` | - |
 | LBRI-009 | Every missing part of a record is reported. | implemented | done | host-test | `src/record::every_missing_part_is_reported` | - |

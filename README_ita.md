@@ -46,14 +46,14 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Area | Stato | Cosa significa qui |
 |---|---|---|
 | Controlli del repository | 🟡 | Il controllo del repository, quello delle immagini e i 68 test della base girano nella CI e passano. |
-| Test | 🟡 | I 93 test del codice Rust e i 68 della base passano su un computer. Usano solo curve e schede prodotte dai test stessi. |
+| Test | 🟡 | I 123 test del codice Rust e i 68 della base passano su un computer. Usano solo curve e schede prodotte dai test stessi. |
 | Hardware reale | 🟠 | Non eseguito su nessuna macchina né scheda: nulla qui è stato provato su hardware. |
-| Funzione pianificata | 🟠 | Scritto: il formato CSV con unità, la scheda di prova rifiutata senza strumento, il confronto con interpolazione, scostamento, incertezza e un verdetto entro, fuori o non conclusivo. Non scritto: i file di strumenti reali e il collegamento con il passaporto tecnico. |
-| Requisiti | 🟠 | 5 dei 6 requisiti sono a livello di prototipo; il collegamento con il passaporto tecnico è solo pianificato. Nessuno è validato e nessuna tolleranza è stata fissata su un banco reale. |
+| Funzione pianificata | 🟠 | Scritto: il formato CSV con unità, la scheda di prova rifiutata senza strumento, il confronto con interpolazione, scostamento, incertezza e un verdetto entro, fuori o non conclusivo. Non scritto: i file di strumenti reali. |
+| Requisiti | 🟠 | I 6 requisiti sono a livello di prototipo; il collegamento con il passaporto tecnico è scritto (una scheda è citata dal suo hash) ed è stato eseguito solo su dati prodotti dai test. Nessuno è validato e nessuna tolleranza è stata fissata su un banco reale. |
 
 ## 🎯 Panoramica
 
-* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono una curva misurata (`import`), la confrontano con una simulata (`compare`) e controllano una scheda di prova con il suo file di dati (`record`). **Pianificato:** file di strumenti reali, il collegamento con il passaporto tecnico e un tipo di attività del server.
+* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono una curva misurata (`import`), la confrontano con una simulata (`compare`) e controllano una scheda di prova con il suo file di dati (`record`). Stampa anche la voce che cita una scheda di prova nell'elenco dei controlli di un passaporto tecnico e dice se un passaporto la cita (`link`, `link-check`): la voce porta l'hash della scheda, così una scheda modificata dopo essere stata citata si distingue da una mai citata. **Pianificato:** file di strumenti reali, una sezione di schede nel passaporto stesso e un tipo di attività del server.
 
 ## 🧩 Ruolo in EH3D
 
