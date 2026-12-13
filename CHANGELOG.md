@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
+
 ## [0.0.8] - Files are read with their size limit held, and a result that cannot be written is told, and a test record can be cited by the technical passport
 
 - **16 more tests** of the Rust code (`tests/curves.rs`), with a fixed seed: a curve written and read again is the same; the interpolation of a straight line is exact inside the curve and gives nothing outside, and the interpolated value is always between its two neighbours; a curve compared with itself has no deviation and a constant offset is recovered at every point; the verdict of a point follows the deviation, the uncertainty and the tolerance as the documentation says, and without a tolerance or with an unknown uncertainty nothing is judged; too few compared points make a fitting curve inconclusive. And the refusals: a file that does not follow the format (every kind of bad header, numbers that are not finite, x that does not increase, an uncertainty below zero) is told with its line, and the limit of points holds on both sides. No program code changed.
