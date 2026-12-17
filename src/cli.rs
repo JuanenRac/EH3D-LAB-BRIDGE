@@ -14,6 +14,7 @@ use crate::config::Config;
 use crate::curve::Curve;
 use crate::error::LbriError;
 use crate::record::{sha256_hex, TestRecord};
+use eh3d_cli_kit::text::one_line;
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -40,20 +41,6 @@ fn read_bytes(path: &Path, limit: u64) -> Result<Vec<u8>, LbriError> {
         return Err(LbriError::TooLarge { what: "input file" });
     }
     fs::read(path).map_err(io)
-}
-
-/// A text from an input file, fit to print on one line: control characters and the Unicode line and paragraph separators become spaces.
-/// Only what is printed goes through here; what is compared or hashed does not.
-fn one_line(text: &str) -> String {
-    text.chars()
-        .map(|c| {
-            if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') {
-                ' '
-            } else {
-                c
-            }
-        })
-        .collect()
 }
 
 /// Run the command line with the given arguments (without the program name). Returns the exit code.
