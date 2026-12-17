@@ -46,14 +46,14 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 68 tests de la base tournent dans la CI et réussissent. |
-| Tests | 🟡 | Les 123 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des courbes et des fiches faites par les tests eux-mêmes. |
+| Tests | 🟡 | Les 128 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des courbes et des fiches faites par les tests eux-mêmes. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
 | Fonction prévue | 🟠 | Écrit : le format CSV avec unités, la fiche d'essai refusée sans instrument, la comparaison avec interpolation, écart, incertitude et un verdict dans la tolérance, hors tolérance ou non concluant. Non écrit : les fichiers de vrais instruments. |
 | Exigences | 🟠 | Les 6 exigences sont au stade de prototype ; le lien avec le passeport technique est écrit (une fiche est citée par son hash) et n'a tourné que sur des données faites par les tests. Aucune n'est validée et aucune tolérance n'a été fixée sur un vrai banc. |
 
 ## 🎯 Présentation
 
-* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent une courbe mesurée (`import`), la comparent à une courbe simulée (`compare`) et contrôlent une fiche d'essai avec son fichier de données (`record`). Elle affiche aussi l'entrée qui cite une fiche d'essai dans la liste des contrôles d'un passeport technique et dit si un passeport la cite (`link`, `link-check`) : l'entrée porte le hash de la fiche, de sorte qu'une fiche modifiée après avoir été citée se distingue d'une fiche jamais citée. **Prévu :** des fichiers de vrais instruments, une section de fiches dans le passeport lui-même et un type de tâche du serveur.
+* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent une courbe mesurée (`import`), la comparent à une courbe simulée (`compare`) et contrôlent une fiche d'essai avec son fichier de données (`record`). Elle affiche aussi l'entrée qui cite une fiche d'essai dans la section des fiches d'un passeport technique (ou, avec `--as-check`, dans la liste des contrôles qu'utilisaient les anciens passeports) et dit si un passeport la cite (`link`, `link-check`) : l'entrée porte le hash de la fiche, de sorte qu'une fiche modifiée après avoir été citée se distingue d'une fiche jamais citée. **Prévu :** des fichiers de vrais instruments et un type de tâche du serveur.
 
 ## 🧩 Rôle dans EH3D
 

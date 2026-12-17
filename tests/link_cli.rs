@@ -39,11 +39,36 @@ fn passport(entry: &str) -> String {
     )
 }
 
+fn passport_with_records(entry: &str) -> String {
+    format!(
+        r#"{{"project":"board","tools":[],"inputs":[],"outputs":[],"checks":[],"records":[{entry}],"limitations":[],"pending":[]}}"#
+    )
+}
+
 #[test]
-fn the_entry_of_a_record_goes_into_a_passport_and_is_then_found() {
+fn the_entry_of_a_record_goes_into_the_records_of_a_passport_and_is_then_found() {
     let work = tempfile::tempdir().unwrap();
     let rec = put(work.path(), "r.json", &record(""));
     let (code, entry, _) = call(&["link", &rec]);
+    assert_eq!(code, 0, "{entry}");
+    assert!(entry.contains("\"name\": \"run1.csv\""), "{entry}");
+    assert!(entry.contains("record_sha256"), "{entry}");
+    let pass = put(work.path(), "p.json", &passport_with_records(&entry));
+    let (code, text, _) = call(&["link-check", &rec, &pass]);
+    assert_eq!(code, 0, "{text}");
+    assert!(text.starts_with("cited"), "{text}");
+    // a record that changed after it was cited is told apart
+    let again = put(work.path(), "r2.json", &record("measured again"));
+    let (code, text, _) = call(&["link-check", &again, &pass]);
+    assert_eq!(code, 1, "{text}");
+    assert!(text.starts_with("changed"), "{text}");
+}
+
+#[test]
+fn the_entry_of_the_list_of_checks_is_still_printed_and_found() {
+    let work = tempfile::tempdir().unwrap();
+    let rec = put(work.path(), "r.json", &record(""));
+    let (code, entry, _) = call(&["link", &rec, "--as-check"]);
     assert_eq!(code, 0, "{entry}");
     assert!(entry.contains("lab-record:run1.csv"), "{entry}");
     let pass = put(work.path(), "p.json", &passport(&entry));
@@ -56,7 +81,7 @@ fn the_entry_of_a_record_goes_into_a_passport_and_is_then_found() {
 fn a_passport_without_the_entry_and_a_changed_record_exit_1() {
     let work = tempfile::tempdir().unwrap();
     let rec = put(work.path(), "r.json", &record(""));
-    let (_, entry, _) = call(&["link", &rec]);
+    let (_, entry, _) = call(&["link", &rec, "--as-check"]);
     let empty = put(work.path(), "e.json", &passport(""));
     let (code, text, _) = call(&["link-check", &rec, &empty]);
     assert_eq!(code, 1, "{text}");
@@ -78,6 +103,8 @@ fn an_incomplete_record_or_a_bad_file_ends_with_exit_2() {
         r#"{"instrument":"","conditions":[],"quantity":"","data_file":"","data_sha256":""}"#,
     );
     assert_eq!(call(&["link", &incomplete]).0, 2);
+    assert_eq!(call(&["link", &incomplete, "--as-check"]).0, 2);
+    assert_eq!(call(&["link", &rec, "--other"]).0, 2);
     let broken = put(work.path(), "b.json", "{");
     assert_eq!(call(&["link", &broken]).0, 2);
     assert_eq!(call(&["link", "no-such-file.json"]).0, 2);

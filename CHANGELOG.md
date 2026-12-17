@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A record is cited in the section `records` of the passport:** `link` now prints the entry of that section (the name of the data file and the SHA-256 of the record), `link --as-check` prints the entry of the list of checks that passports made before the section used, and `link-check` finds a record cited in either list (an exact citation anywhere is `cited`; the same data file with other content is `changed`). The hash of a record is the same as before. 5 new tests.
+
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
 
 ## [0.0.8] - Files are read with their size limit held, and a result that cannot be written is told, and a test record can be cited by the technical passport

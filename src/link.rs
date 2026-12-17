@@ -6,9 +6,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The link between a test record and the technical passport of the project.
 //!
-//! A passport cites a record as one entry of its list of checks: the name is `lab-record:` and the name of the data file of the record, the verdict is `recorded`
-//! (the record says what was measured and how; whether a measurement is good is judged by a comparison, not here) and the hash of the report is the SHA-256 of the
-//! record. The passport is not read as a whole: only its list of checks is, so a field that a newer passport adds does not stop the link from being checked.
+//! A passport cites a record in its section `records`: an entry with the name of the data file of the record and the SHA-256 of the record (`link` prints it).
+//! The passports that were made before that section existed cited a record as one entry of their list of checks instead: the name is `lab-record:` and the name of
+//! the data file, the verdict is `recorded` (the record says what was measured and how; whether a measurement is good is judged by a comparison, not here) and the
+//! hash of the report is the SHA-256 of the record (`link --as-check` prints it). Both are found. The passport is not read as a whole: only those two lists are,
+//! so a field that a newer passport adds does not stop the link from being checked.
 //! A record that changed after it was cited has another hash, and that is told apart from a record that was never cited.
 
 use crate::error::LbriError;
@@ -31,6 +33,15 @@ pub struct CheckEntry {
     pub verdict: String,
     /// The SHA-256 of the record (64 lower-case hexadecimal digits).
     pub report_sha256: String,
+}
+
+/// The entry that cites a record in the section `records` of a passport.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RecordEntry {
+    /// The name of the data file of the record.
+    pub name: String,
+    /// The SHA-256 of the record (64 lower-case hexadecimal digits).
+    pub record_sha256: String,
 }
 
 /// Whether and how a passport cites a record.
@@ -70,11 +81,22 @@ pub fn entry(record: &TestRecord) -> Result<CheckEntry, LbriError> {
     })
 }
 
-/// Only the list of checks of a passport.
+/// The entry that cites the record in the section `records` of a passport. A record that is not complete cannot be cited (see [`entry`]).
+pub fn record_entry(record: &TestRecord) -> Result<RecordEntry, LbriError> {
+    let legacy = entry(record)?;
+    Ok(RecordEntry {
+        name: record.data_file.trim().to_string(),
+        record_sha256: legacy.report_sha256,
+    })
+}
+
+/// Only the two lists of a passport that can cite a record.
 #[derive(Debug, Deserialize)]
 struct PassportChecks {
     #[serde(default)]
     checks: Vec<CheckEntry>,
+    #[serde(default)]
+    records: Vec<RecordEntry>,
 }
 
 /// Whether the passport (as JSON text) cites the record.
@@ -90,7 +112,17 @@ pub fn link_status(passport_text: &str, record: &TestRecord) -> Result<Link, Lbr
     let passport: PassportChecks =
         serde_json::from_str(text).map_err(|e| LbriError::BadJson(format!("the passport: {e}")))?;
     let wanted = entry(record)?;
+    let wanted_record = record_entry(record)?;
     let mut changed = false;
+    for cited in &passport.records {
+        if cited.name != wanted_record.name {
+            continue;
+        }
+        if cited.record_sha256 == wanted_record.record_sha256 {
+            return Ok(Link::Cited);
+        }
+        changed = true;
+    }
     for check in &passport.checks {
         if check.name != wanted.name {
             continue;
@@ -209,6 +241,73 @@ mod tests {
             Link::NotCited
         );
         assert_eq!(link_status(&passport_with(""), &r).unwrap(), Link::NotCited);
+    }
+
+    fn passport_with_records(entries: &str) -> String {
+        format!(
+            r#"{{"project":"b","tools":[],"inputs":[],"outputs":[],"checks":[],"records":[{entries}],"limitations":[],"pending":[],"future_field":1}}"#
+        )
+    }
+
+    #[test]
+    fn the_record_entry_names_the_data_file_and_carries_the_hash_of_the_record() {
+        let e = record_entry(&record()).unwrap();
+        assert_eq!(e.name, "run1.csv");
+        assert_eq!(e.record_sha256, record_hash(&record()));
+        let mut r = record();
+        r.data_file = "  run1.csv ".into();
+        assert_eq!(record_entry(&r).unwrap().name, "run1.csv");
+        r.conditions.clear();
+        assert!(record_entry(&r).is_err());
+    }
+
+    #[test]
+    fn a_passport_that_cites_the_record_in_its_records_is_found_changed_or_not_cited() {
+        let r = record();
+        let json = serde_json::to_string(&record_entry(&r).unwrap()).unwrap();
+        let text = passport_with_records(&json);
+        assert_eq!(link_status(&text, &r).unwrap(), Link::Cited);
+        let mut changed = r.clone();
+        changed.note = "re-measured".into();
+        assert_eq!(link_status(&text, &changed).unwrap(), Link::Changed);
+        let mut another = r.clone();
+        another.data_file = "run2.csv".into();
+        assert_eq!(link_status(&text, &another).unwrap(), Link::NotCited);
+        assert_eq!(
+            link_status(&passport_with_records(""), &r).unwrap(),
+            Link::NotCited
+        );
+    }
+
+    #[test]
+    fn a_record_cited_in_either_list_counts_and_a_name_that_only_looks_like_it_does_not() {
+        let r = record();
+        let hash = record_hash(&r);
+        // an old citation in the list of checks and a stale one in the records: the exact one wins
+        let stale = format!(
+            r#"{{"name":"run1.csv","record_sha256":"{}"}}"#,
+            "0".repeat(64)
+        );
+        let old = serde_json::to_string(&entry(&r).unwrap()).unwrap();
+        let text = format!(r#"{{"checks":[{old}],"records":[{stale}]}}"#);
+        assert_eq!(link_status(&text, &r).unwrap(), Link::Cited);
+        for name in ["run1.csv ", "RUN1.CSV", "lab-record:run1.csv", "./run1.csv"] {
+            let text =
+                passport_with_records(&format!(r#"{{"name":"{name}","record_sha256":"{hash}"}}"#));
+            assert_eq!(link_status(&text, &r).unwrap(), Link::NotCited, "{name}");
+        }
+    }
+
+    #[test]
+    fn records_that_are_not_a_list_of_name_and_hash_make_the_passport_unreadable() {
+        let r = record();
+        for text in [
+            r#"{"records":"x"}"#,
+            r#"{"records":[1]}"#,
+            r#"{"records":[{"name":"run1.csv"}]}"#,
+        ] {
+            assert!(link_status(text, &r).is_err(), "{text}");
+        }
     }
 
     #[test]

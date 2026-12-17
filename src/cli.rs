@@ -24,7 +24,8 @@ eh3d-lab-bridge [--config FILE] <command>
   import <curve.csv>                       read a measured curve (header x[unit],y[unit] and optionally u[unit]) and print its summary and SHA-256
   compare <measured.csv> <simulated.csv>   deviation of the measured curve from the simulated one, with its uncertainty, as JSON
   record <record.json> [data.csv]          check a test record (instrument, conditions, quantity, hash); with the data file, check the hash too
-  link <record.json>                       print the entry that cites the record in the list of checks of a technical passport (the hash of the record)
+  link <record.json> [--as-check]          print the entry that cites the record in the section `records` of a technical passport (the hash of the record);
+                                           with --as-check, the entry of the list of checks that passports made before that section used
   link-check <record.json> <passport.json> say whether the passport cites the record, or cites it with other content (exit 1 when it does not)
 
 The tolerance and the uncertainties come only from the settings file; without a tolerance the comparison is not judged.
@@ -158,11 +159,16 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriErro
             let _ = writeln!(out, "# {} findings", findings.len());
             Ok(if findings.is_empty() { 0 } else { 1 })
         }
-        ["link", path] => {
+        ["link", path] | ["link", path, "--as-check"] => {
             let record = load_record(&bytes(path)?)?;
-            let entry = crate::link::entry(&record).map_err(Some)?;
-            let text = serde_json::to_string_pretty(&entry)
-                .map_err(|e| Some(LbriError::BadJson(e.to_string())))?;
+            let text = if rest.len() == 3 {
+                let entry = crate::link::entry(&record).map_err(Some)?;
+                serde_json::to_string_pretty(&entry)
+            } else {
+                let entry = crate::link::record_entry(&record).map_err(Some)?;
+                serde_json::to_string_pretty(&entry)
+            }
+            .map_err(|e| Some(LbriError::BadJson(e.to_string())))?;
             let _ = writeln!(out, "{text}");
             Ok(0)
         }

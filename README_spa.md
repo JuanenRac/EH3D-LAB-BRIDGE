@@ -46,14 +46,14 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
-| Pruebas | 🟡 | Las 123 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo curvas y registros hechos por las propias pruebas. |
+| Pruebas | 🟡 | Las 128 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo curvas y registros hechos por las propias pruebas. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
 | Función planificada | 🟠 | Escrito: el formato CSV con unidades, el registro de ensayo que se rechaza sin instrumento, la comparación con interpolación, desviación, incertidumbre y un veredicto dentro, fuera o no concluyente. Sin escribir: ficheros de instrumentos reales. |
 | Requisitos | 🟠 | Los 6 requisitos están en prototipo; el enlace con el pasaporte técnico está escrito (un registro se cita por su hash) y solo se ha ejecutado con datos hechos por las pruebas. Ninguno está validado y no se ha fijado ninguna tolerancia con un banco real. |
 
 ## 🎯 Resumen
 
-* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen una curva medida (`import`), la comparan con una simulada (`compare`) y comprueban un registro de ensayo con su fichero de datos (`record`). También imprime la entrada que cita un registro de ensayo en la lista de comprobaciones de un pasaporte técnico y dice si un pasaporte lo cita (`link`, `link-check`): la entrada lleva el hash del registro, así que un registro cambiado tras citarse se distingue de uno nunca citado. **Planificado:** ficheros de instrumentos reales, una sección de registros en el propio pasaporte y un tipo de tarea del servidor.
+* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen una curva medida (`import`), la comparan con una simulada (`compare`) y comprueban un registro de ensayo con su fichero de datos (`record`). También imprime la entrada que cita un registro de ensayo en la sección de registros de un pasaporte técnico (o, con `--as-check`, en la lista de comprobaciones que usaban los pasaportes antiguos) y dice si un pasaporte lo cita (`link`, `link-check`): la entrada lleva el hash del registro, así que un registro cambiado tras citarse se distingue de uno nunca citado. **Planificado:** ficheros de instrumentos reales y un tipo de tarea del servidor.
 
 ## 🧩 Papel en EH3D
 

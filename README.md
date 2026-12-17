@@ -46,14 +46,14 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures and the 68 tests of the base run in CI and pass. |
-| Tests | 🟡 | 123 tests of the Rust code and the 68 of the base pass on a computer. They use only curves and records made by the tests themselves. |
+| Tests | 🟡 | 128 tests of the Rust code and the 68 of the base pass on a computer. They use only curves and records made by the tests themselves. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
 | Planned function | 🟠 | Written: the CSV format with units, the test record that is rejected without an instrument, the comparison with interpolation, deviation, uncertainty and a verdict that is within, outside or inconclusive. Not written: files of real instruments. |
 | Requirements | 🟠 | The 6 requirements are at prototype; the link with the technical passport is written (a record is cited by its hash) and has only run on data made by the tests. None is validated and no tolerance has been set from a real bench. |
 
 ## 🎯 Overview
 
-* **What exists:** a library and a command line, without a window, that read a measured curve (`import`), compare it with a simulated one (`compare`) and check a test record against its data file (`record`). It also prints the entry that cites a test record in the list of checks of a technical passport and says whether a passport cites it (`link`, `link-check`): the entry carries the hash of the record, so a record changed after it was cited is told apart from one never cited. **Planned:** files of real instruments, a section of records in the passport itself and a kind of server task.
+* **What exists:** a library and a command line, without a window, that read a measured curve (`import`), compare it with a simulated one (`compare`) and check a test record against its data file (`record`). It also prints the entry that cites a test record in the section of records of a technical passport (or, with `--as-check`, in the list of checks that older passports used) and says whether a passport cites it (`link`, `link-check`): the entry carries the hash of the record, so a record changed after it was cited is told apart from one never cited. **Planned:** files of real instruments and a kind of server task.
 
 ## 🧩 Role in EH3D
 
