@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The README now starts with the name and e-mail of the author.
+
 ## [0.0.9] - A test record is cited in the records section of the technical passport
 
 - **A record is cited in the section `records` of the passport:** `link` now prints the entry of that section (the name of the data file and the SHA-256 of the record), `link --as-check` prints the entry of the list of checks that passports made before the section used, and `link-check` finds a record cited in either list (an exact citation anywhere is `cited`; the same data file with other content is `changed`). The hash of a record is the same as before. 5 new tests. Tried once, by hand, with EH3D-PROJECT-PASSPORT: the entry printed by `link` in a passport that it checks without findings is found by `link-check`.
