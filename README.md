@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Honesty check - what actually runs today:** a Rust library and a command line that read a measured curve from one defined CSV format (a header that names the unit of every column, optionally with an uncertainty column), check a test record (instrument, conditions, quantity and the SHA-256 of the data) and compare the measured curve with a simulated one, giving the deviation of every point with its expanded uncertainty. A comparison is judged only against a tolerance that the person sets; without one it says it is not judged. All of it has run only on curves made by its own tests. What does not exist: the reading of files written by real instruments, any instrument control and the link with the technical passport.
+**Honesty check - what actually runs today:** a Rust library and a command line that read a measured curve from one defined CSV format (a header that names the unit of every column, optionally with an uncertainty column), check a test record (instrument, conditions, quantity and the SHA-256 of the data) and compare the measured curve with a simulated one, giving the deviation of every point with its expanded uncertainty. A comparison is judged only against a tolerance that the person sets; without one it says it is not judged. All of it has run only on curves made by its own tests. What does not exist: the reading of files written by real instruments, and any instrument control.
 
 ---
 
@@ -55,7 +55,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Tests | 🟡 | 128 tests of the Rust code and the 68 of the base pass on a computer. They use only curves and records made by the tests themselves. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
 | Planned function | 🟠 | Written: the CSV format with units, the test record that is rejected without an instrument, the comparison with interpolation, deviation, uncertainty and a verdict that is within, outside or inconclusive. Not written: files of real instruments. |
-| Requirements | 🟠 | The 6 requirements are at prototype; the link with the technical passport is written (a record is cited by its hash) and has only run on data made by the tests. None is validated and no tolerance has been set from a real bench. |
+| Requirements | 🟠 | Of the 32 requirements, 26 are implemented, 5 are at prototype and 1 are planned; none is validated, and everything has only run on data made by the tests. |
 
 ## 🎯 Overview
 

@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Verifica di onestà - cosa funziona oggi:** una libreria Rust e una riga di comando che leggono una curva misurata da un formato CSV definito (un'intestazione che nomina l'unità di ogni colonna, con una colonna di incertezza facoltativa), controllano una scheda di prova (strumento, condizioni, grandezza e SHA-256 dei dati) e confrontano la curva misurata con una simulata, dando lo scostamento di ogni punto con la sua incertezza estesa. Un confronto è giudicato solo rispetto a una tolleranza fissata dalla persona; senza di essa dice che non è giudicato. Tutto è stato eseguito solo su curve prodotte dai propri test. Non esistono: la lettura di file scritti da strumenti reali, qualsiasi controllo di strumenti e il collegamento con il passaporto tecnico.
+**Verifica di onestà - cosa funziona oggi:** una libreria Rust e una riga di comando che leggono una curva misurata da un formato CSV definito (un'intestazione che nomina l'unità di ogni colonna, con una colonna di incertezza facoltativa), controllano una scheda di prova (strumento, condizioni, grandezza e SHA-256 dei dati) e confrontano la curva misurata con una simulata, dando lo scostamento di ogni punto con la sua incertezza estesa. Un confronto è giudicato solo rispetto a una tolleranza fissata dalla persona; senza di essa dice che non è giudicato. Tutto è stato eseguito solo su curve prodotte dai propri test. Non esistono: la lettura di file scritti da strumenti reali e qualsiasi controllo di strumenti.
 
 ---
 
@@ -55,7 +55,7 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Test | 🟡 | I 128 test del codice Rust e i 68 della base passano su un computer. Usano solo curve e schede prodotte dai test stessi. |
 | Hardware reale | 🟠 | Non eseguito su nessuna macchina né scheda: nulla qui è stato provato su hardware. |
 | Funzione pianificata | 🟠 | Scritto: il formato CSV con unità, la scheda di prova rifiutata senza strumento, il confronto con interpolazione, scostamento, incertezza e un verdetto entro, fuori o non conclusivo. Non scritto: i file di strumenti reali. |
-| Requisiti | 🟠 | I 6 requisiti sono a livello di prototipo; il collegamento con il passaporto tecnico è scritto (una scheda è citata dal suo hash) ed è stato eseguito solo su dati prodotti dai test. Nessuno è validato e nessuna tolleranza è stata fissata su un banco reale. |
+| Requisiti | 🟠 | Dei 32 requisiti, 26 sono implementati, 5 a livello di prototipo e 1 pianificati; nessuno è validato e tutto è stato eseguito solo su dati prodotti dai test. |
 
 ## 🎯 Panoramica
 

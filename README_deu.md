@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Ehrlichkeitscheck - was heute tatsächlich läuft:** eine Rust-Bibliothek und eine Befehlszeile, die eine gemessene Kurve aus einem festgelegten CSV-Format lesen (eine Kopfzeile nennt die Einheit jeder Spalte, optional mit einer Unsicherheitsspalte), ein Prüfprotokoll prüfen (Gerät, Bedingungen, Größe und SHA-256 der Daten) und die gemessene Kurve mit einer simulierten vergleichen, mit der Abweichung jedes Punkts und seiner erweiterten Unsicherheit. Ein Vergleich wird nur gegen eine Toleranz bewertet, die die Person festlegt; ohne sie steht dort, dass nicht bewertet wird. Alles lief nur mit Kurven der eigenen Tests. Es fehlen: das Lesen von Dateien echter Messgeräte, jede Gerätesteuerung und die Verbindung zum technischen Pass.
+**Ehrlichkeitscheck - was heute tatsächlich läuft:** eine Rust-Bibliothek und eine Befehlszeile, die eine gemessene Kurve aus einem festgelegten CSV-Format lesen (eine Kopfzeile nennt die Einheit jeder Spalte, optional mit einer Unsicherheitsspalte), ein Prüfprotokoll prüfen (Gerät, Bedingungen, Größe und SHA-256 der Daten) und die gemessene Kurve mit einer simulierten vergleichen, mit der Abweichung jedes Punkts und seiner erweiterten Unsicherheit. Ein Vergleich wird nur gegen eine Toleranz bewertet, die die Person festlegt; ohne sie steht dort, dass nicht bewertet wird. Alles lief nur mit Kurven der eigenen Tests. Es fehlen: das Lesen von Dateien echter Messgeräte und jede Gerätesteuerung.
 
 ---
 
@@ -55,7 +55,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Tests | 🟡 | Die 128 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Kurven und Protokolle der Tests selbst. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
 | Geplante Funktion | 🟠 | Geschrieben: das CSV-Format mit Einheiten, das ohne Gerät abgelehnte Prüfprotokoll, der Vergleich mit Interpolation, Abweichung, Unsicherheit und einem Urteil innerhalb, außerhalb oder nicht eindeutig. Nicht geschrieben: Dateien echter Messgeräte. |
-| Anforderungen | 🟠 | Die 6 Anforderungen sind im Prototyp; die Verbindung zum technischen Pass ist geschrieben (ein Protokoll wird über seinen Hash zitiert) und lief nur mit Daten, die die Tests erzeugen. Keine ist validiert, und an einem echten Messplatz wurde keine Toleranz festgelegt. |
+| Anforderungen | 🟠 | Von den 32 Anforderungen sind 26 umgesetzt, 5 im Prototyp und 1 geplant; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
 
 ## 🎯 Überblick
 

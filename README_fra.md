@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Vérification d'honnêteté - ce qui tourne aujourd'hui :** une bibliothèque Rust et une ligne de commande qui lisent une courbe mesurée d'un format CSV défini (un en-tête qui nomme l'unité de chaque colonne, avec une colonne d'incertitude facultative), contrôlent une fiche d'essai (instrument, conditions, grandeur et SHA-256 des données) et comparent la courbe mesurée à une courbe simulée, en donnant l'écart de chaque point avec son incertitude élargie. Une comparaison n'est jugée que par rapport à une tolérance fixée par la personne ; sans elle, elle dit qu'elle n'est pas jugée. Tout n'a tourné que sur des courbes faites par ses propres tests. N'existent pas : la lecture de fichiers écrits par de vrais instruments, tout pilotage d'instruments et le lien avec le passeport technique.
+**Vérification d'honnêteté - ce qui tourne aujourd'hui :** une bibliothèque Rust et une ligne de commande qui lisent une courbe mesurée d'un format CSV défini (un en-tête qui nomme l'unité de chaque colonne, avec une colonne d'incertitude facultative), contrôlent une fiche d'essai (instrument, conditions, grandeur et SHA-256 des données) et comparent la courbe mesurée à une courbe simulée, en donnant l'écart de chaque point avec son incertitude élargie. Une comparaison n'est jugée que par rapport à une tolérance fixée par la personne ; sans elle, elle dit qu'elle n'est pas jugée. Tout n'a tourné que sur des courbes faites par ses propres tests. N'existent pas : la lecture de fichiers écrits par de vrais instruments et tout pilotage d'instruments.
 
 ---
 
@@ -55,7 +55,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Tests | 🟡 | Les 128 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des courbes et des fiches faites par les tests eux-mêmes. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
 | Fonction prévue | 🟠 | Écrit : le format CSV avec unités, la fiche d'essai refusée sans instrument, la comparaison avec interpolation, écart, incertitude et un verdict dans la tolérance, hors tolérance ou non concluant. Non écrit : les fichiers de vrais instruments. |
-| Exigences | 🟠 | Les 6 exigences sont au stade de prototype ; le lien avec le passeport technique est écrit (une fiche est citée par son hash) et n'a tourné que sur des données faites par les tests. Aucune n'est validée et aucune tolérance n'a été fixée sur un vrai banc. |
+| Exigences | 🟠 | Sur les 32 exigences, 26 sont mises en œuvre, 5 sont au stade de prototype et 1 sont prévues ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
 
 ## 🎯 Présentation
 

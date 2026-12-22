@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Verificação de honestidade - o que corre hoje:** uma biblioteca Rust e uma linha de comandos que leem uma curva medida de um formato CSV definido (um cabeçalho que nomeia a unidade de cada coluna, com uma coluna de incerteza opcional), verificam um registo de ensaio (instrumento, condições, grandeza e o SHA-256 dos dados) e comparam a curva medida com uma simulada, dando o desvio de cada ponto com a sua incerteza expandida. Uma comparação só é julgada face a uma tolerância definida pela pessoa; sem ela diz que não é julgada. Tudo correu apenas com curvas feitas pelos próprios testes. O que não existe: a leitura de ficheiros escritos por instrumentos reais, qualquer controlo de instrumentos e a ligação ao passaporte técnico.
+**Verificação de honestidade - o que corre hoje:** uma biblioteca Rust e uma linha de comandos que leem uma curva medida de um formato CSV definido (um cabeçalho que nomeia a unidade de cada coluna, com uma coluna de incerteza opcional), verificam um registo de ensaio (instrumento, condições, grandeza e o SHA-256 dos dados) e comparam a curva medida com uma simulada, dando o desvio de cada ponto com a sua incerteza expandida. Uma comparação só é julgada face a uma tolerância definida pela pessoa; sem ela diz que não é julgada. Tudo correu apenas com curvas feitas pelos próprios testes. O que não existe: a leitura de ficheiros escritos por instrumentos reais e qualquer controlo de instrumentos.
 
 ---
 
@@ -55,7 +55,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Testes | 🟡 | Os 128 testes do código Rust e os 68 da base passam num computador. Usam apenas curvas e registos feitos pelos próprios testes. |
 | Hardware real | 🟠 | Não foi executado em nenhuma máquina nem placa: nada aqui foi experimentado em hardware. |
 | Função planeada | 🟠 | Escrito: o formato CSV com unidades, o registo de ensaio rejeitado sem instrumento, a comparação com interpolação, desvio, incerteza e um veredicto dentro, fora ou inconclusivo. Por escrever: ficheiros de instrumentos reais. |
-| Requisitos | 🟠 | Os 6 requisitos estão em protótipo; a ligação ao passaporte técnico está escrita (um registo é citado pelo seu hash) e só correu com dados feitos pelos testes. Nenhum está validado e nenhuma tolerância foi definida numa bancada real. |
+| Requisitos | 🟠 | Dos 32 requisitos, 26 estão implementados, 5 em protótipo e 1 planeados; nenhum está validado e tudo só correu com dados feitos pelos testes. |
 
 ## 🎯 Visão geral
 
