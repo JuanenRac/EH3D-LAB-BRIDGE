@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- The documents no longer say that the link with the technical passport does not exist (`link`, `link-check`); The requirement row of the project status in the eight READMEs gives the numbers of the register of requirements (implemented, prototype and planned).
+
 - The README now starts with the name and e-mail of the author.
 
 ## [0.0.9] - A test record is cited in the records section of the technical passport

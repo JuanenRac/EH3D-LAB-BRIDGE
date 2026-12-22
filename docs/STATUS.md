@@ -2,7 +2,7 @@
 
 ## Current state
 
-EH3D-LAB-BRIDGE is early code on a computer: a Rust library and a command line (`import`, `compare`, `record`, `link`, `link-check`) that read a measured curve from one defined CSV format, check the record of a test and compare the measured curve with a simulated one, giving the deviation of every point with its expanded uncertainty. A simulated bench damages the exported file in several ways. All of it has run only on data made by its own tests; the files of real instruments, the control of instruments and the link with the technical passport are not written, and no requirement is validated.
+EH3D-LAB-BRIDGE is early code on a computer: a Rust library and a command line (`import`, `compare`, `record`, `link`, `link-check`) that read a measured curve from one defined CSV format, check the record of a test and compare the measured curve with a simulated one, giving the deviation of every point with its expanded uncertainty. A simulated bench damages the exported file in several ways. All of it has run only on data made by its own tests; the files of real instruments and the control of instruments are not written, the link with the technical passport (`link`, `link-check`) has only run on data made by the tests, and no requirement is validated.
 
 ## Capabilities
 

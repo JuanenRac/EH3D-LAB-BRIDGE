@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen una curva medida de un formato CSV definido (una cabecera que nombra la unidad de cada columna, con una columna de incertidumbre opcional), comprueban un registro de ensayo (instrumento, condiciones, magnitud y el SHA-256 de los datos) y comparan la curva medida con una simulada, dando la desviación de cada punto con su incertidumbre expandida. Una comparación se juzga solo frente a una tolerancia que fija la persona; sin ella dice que no se juzga. Todo se ha ejecutado solo con curvas hechas por sus propias pruebas. Lo que no existe: la lectura de ficheros escritos por instrumentos reales, cualquier control de instrumentos y el enlace con el pasaporte técnico.
+**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen una curva medida de un formato CSV definido (una cabecera que nombra la unidad de cada columna, con una columna de incertidumbre opcional), comprueban un registro de ensayo (instrumento, condiciones, magnitud y el SHA-256 de los datos) y comparan la curva medida con una simulada, dando la desviación de cada punto con su incertidumbre expandida. Una comparación se juzga solo frente a una tolerancia que fija la persona; sin ella dice que no se juzga. Todo se ha ejecutado solo con curvas hechas por sus propias pruebas. Lo que no existe: la lectura de ficheros escritos por instrumentos reales y cualquier control de instrumentos.
 
 ---
 
@@ -55,7 +55,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Pruebas | 🟡 | Las 128 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo curvas y registros hechos por las propias pruebas. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
 | Función planificada | 🟠 | Escrito: el formato CSV con unidades, el registro de ensayo que se rechaza sin instrumento, la comparación con interpolación, desviación, incertidumbre y un veredicto dentro, fuera o no concluyente. Sin escribir: ficheros de instrumentos reales. |
-| Requisitos | 🟠 | Los 6 requisitos están en prototipo; el enlace con el pasaporte técnico está escrito (un registro se cita por su hash) y solo se ha ejecutado con datos hechos por las pruebas. Ninguno está validado y no se ha fijado ninguna tolerancia con un banco real. |
+| Requisitos | 🟠 | De los 32 requisitos, 26 están implementados, 5 en prototipo y 1 planificados; ninguno está validado y todo solo se ha ejecutado con datos hechos por las pruebas. |
 
 ## 🎯 Resumen
 
