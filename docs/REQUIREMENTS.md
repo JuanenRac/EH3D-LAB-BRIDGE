@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because nothing of this program has been run with a real instrument or a real bench.
 
-The register has 32 requirements: 26 implemented, 5 prototype, 1 planned and 0 validated. By progress: 26 done, 5 partial, 0 pending and 1 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 32 requirements: 27 implemented, 4 prototype, 1 planned and 0 validated. By progress: 27 done, 4 partial, 0 pending and 1 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -20,7 +20,7 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
 | LBRI-001 | Import one defined measurement file format with its units. | prototype | partial | host-test | `src/curve::reads_values_and_units_exactly_and_writes_them_back` | One defined CSV format with the unit of each column in the header; the files of real instruments are not read. |
-| LBRI-002 | Store the configuration of each test so that it can be repeated. | prototype | partial | host-test | `src/record::a_complete_record_passes_and_repeats_from_its_json` | The record keeps the instrument, the conditions, the quantity and the hash of the data, so a person can repeat the test; the settings of the instrument itself are free text. |
+| LBRI-002 | Store the configuration of each test so that it can be repeated. | implemented | done | host-test | `src/record::a_repeated_test_is_compared_by_its_setup_and_not_by_its_data` | The record keeps the instrument, its settings by name, the conditions, the quantity and the hash of the data, and `same-setup` tells what differs between two records. A person writes the settings: nothing reads them from an instrument or sends them to one. |
 | LBRI-003 | Compare a measured and a simulated curve with a stated tolerance. | prototype | partial | host-test | `src/compare::a_known_offset_is_recovered` | Linear interpolation of the simulated curve at the measured points, checked with synthetic curves with a known offset; the tolerance comes only from the settings and there is no default. |
 | LBRI-004 | A measurement record needs an instrument, a condition, a quantity and a data file. | implemented | done | host-test | `src/record::a_record_without_an_instrument_is_rejected` | - |
 | LBRI-005 | Carry the uncertainty through the comparison. | prototype | partial | host-test | `src/compare::the_uncertainty_decides_between_within_inconclusive_and_outside` | The expanded uncertainty is the coverage factor times the root of the sum of the squares of the two uncertainties; the values come from the file or the settings and nobody has characterised a bench. |

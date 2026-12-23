@@ -25,6 +25,8 @@ eh3d-lab-bridge [--config FILE] <command>
   import <curve.csv>                       read a measured curve (header x[unit],y[unit] and optionally u[unit]) and print its summary and SHA-256
   compare <measured.csv> <simulated.csv>   deviation of the measured curve from the simulated one, with its uncertainty, as JSON
   record <record.json> [data.csv]          check a test record (instrument, conditions, quantity, hash); with the data file, check the hash too
+  same-setup <first.json> <second.json>    say whether two complete records set up the test in the same way: instrument, settings, conditions, quantity
+                                           (exit 1 and the differences when they do not); data and notes are not compared
   link <record.json> [--as-check]          print the entry that cites the record in the section `records` of a technical passport (the hash of the record);
                                            with --as-check, the entry of the list of checks that passports made before that section used
   link-check <record.json> <passport.json> say whether the passport cites the record, or cites it with other content (exit 1 when it does not)
@@ -145,6 +147,32 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriErro
             }
             let _ = writeln!(out, "# {} findings", findings.len());
             Ok(if findings.is_empty() { 0 } else { 1 })
+        }
+        ["same-setup", first, second] => {
+            let records = [load_record(&bytes(first)?)?, load_record(&bytes(second)?)?];
+            let mut incomplete = 0;
+            for (record, which) in records.iter().zip(["first", "second"]) {
+                for f in record.check(None) {
+                    incomplete += 1;
+                    let _ = writeln!(
+                        out,
+                        "{} [{which}: {}]: {}",
+                        f.code.as_str(),
+                        f.subject,
+                        f.message
+                    );
+                }
+            }
+            if incomplete > 0 {
+                let _ = writeln!(out, "# a record is not complete: nothing was compared");
+                return Ok(1);
+            }
+            let differences = records[0].setup_differences(&records[1]);
+            for difference in &differences {
+                let _ = writeln!(out, "{}", one_line(difference));
+            }
+            let _ = writeln!(out, "# {} differences in the setup", differences.len());
+            Ok(if differences.is_empty() { 0 } else { 1 })
         }
         ["link", path] | ["link", path, "--as-check"] => {
             let record = load_record(&bytes(path)?)?;
@@ -314,6 +342,29 @@ mod tests {
         assert_eq!(code, 2, "{out}");
         assert!(err.contains("UTF-8"), "{err}");
         assert!(out.is_empty(), "{out}");
+    }
+
+    #[test]
+    fn same_setup_exit_codes_and_a_setting_cannot_forge_a_line() {
+        let dir = tempfile::tempdir().unwrap();
+        let hash = "0".repeat(64);
+        let text = |range: &str, instrument: &str| {
+            format!(
+                r#"{{"instrument":"{instrument}","conditions":["c"],"instrument_settings":{{"range":"{range}"}},"quantity":"q","data_file":"d.csv","data_sha256":"{hash}"}}"#
+            )
+        };
+        let a = file(&dir, "a.json", &text("10 V", "scope"));
+        let b = file(&dir, "b.json", &text("1 V\\nforged", "scope"));
+        let none = file(&dir, "n.json", &text("10 V", ""));
+        assert_eq!(run_args(&["same-setup", &a, &a]).0, 0);
+        let (code, out, _) = run_args(&["same-setup", &a, &b]);
+        assert_eq!(code, 1, "{out}");
+        assert_eq!(out.lines().count(), 2, "{out}");
+        let (code, out, _) = run_args(&["same-setup", &a, &none]);
+        assert_eq!(code, 1, "{out}");
+        assert!(out.contains("nothing was compared"), "{out}");
+        assert_eq!(run_args(&["same-setup", &a]).0, 2);
+        assert_eq!(run_args(&["same-setup", &a, "missing.json"]).0, 2);
     }
 
     #[test]

@@ -10,6 +10,7 @@ use crate::error::LbriError;
 use crate::Code;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The configuration and the data of one test.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -20,6 +21,14 @@ pub struct TestRecord {
     /// The conditions of the test (temperature, supply, probe, range...), one per entry.
     #[serde(default)]
     pub conditions: Vec<String>,
+    /// The settings of the instrument by name (range, bandwidth, coupling...), so that the test can be set up again. A record without any has the same JSON and
+    /// hash as before the field existed.
+    #[serde(
+        default,
+        skip_serializing_if = "BTreeMap::is_empty",
+        deserialize_with = "unique_settings"
+    )]
+    pub instrument_settings: BTreeMap<String, String>,
     /// What was measured, such as `output voltage`.
     pub quantity: String,
     /// The name of the data file, as written by the person.
@@ -40,6 +49,37 @@ pub struct Finding {
     pub subject: &'static str,
     /// What is wrong, in English.
     pub message: String,
+}
+
+/// A JSON object of settings that refuses a name written twice: without this the last value would silently take the place of the others.
+fn unique_settings<'de, D>(deserializer: D) -> Result<BTreeMap<String, String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    struct Unique;
+    impl<'de> serde::de::Visitor<'de> for Unique {
+        type Value = BTreeMap<String, String>;
+
+        fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str("an object of text values")
+        }
+
+        fn visit_map<A: serde::de::MapAccess<'de>>(
+            self,
+            mut map: A,
+        ) -> Result<Self::Value, A::Error> {
+            let mut out = BTreeMap::new();
+            while let Some((name, value)) = map.next_entry::<String, String>()? {
+                if out.insert(name.clone(), value).is_some() {
+                    return Err(serde::de::Error::custom(format!(
+                        "the setting `{name}` is written twice"
+                    )));
+                }
+            }
+            Ok(out)
+        }
+    }
+    deserializer.deserialize_map(Unique)
 }
 
 /// The SHA-256 of some bytes as lower-case hexadecimal.
@@ -92,6 +132,17 @@ impl TestRecord {
                 "the conditions are missing or one is empty",
             );
         }
+        if self
+            .instrument_settings
+            .iter()
+            .any(|(name, value)| name.trim().is_empty() || value.trim().is_empty())
+        {
+            add(
+                Code::IncompleteRecord,
+                "instrument_settings",
+                "a setting of the instrument has no name or no value",
+            );
+        }
         if self.quantity.trim().is_empty() {
             add(
                 Code::IncompleteRecord,
@@ -128,6 +179,68 @@ impl TestRecord {
         }
         out
     }
+
+    /// What differs in how two tests were set up: the instrument, its settings, the conditions and the quantity. The data file, its hash and the note are not
+    /// compared, because a repeated test has data of its own. An empty list says that the second test was set up as the first, as far as the records tell.
+    pub fn setup_differences(&self, other: &TestRecord) -> Vec<String> {
+        let mut out = Vec::new();
+        if self.instrument.trim() != other.instrument.trim() {
+            out.push(format!(
+                "instrument: `{}` -> `{}`",
+                self.instrument.trim(),
+                other.instrument.trim()
+            ));
+        }
+        if self.quantity.trim() != other.quantity.trim() {
+            out.push(format!(
+                "quantity: `{}` -> `{}`",
+                self.quantity.trim(),
+                other.quantity.trim()
+            ));
+        }
+        // the order in which the conditions were written says nothing; how many times one is written is kept
+        let count = |list: &[String]| {
+            let mut map: BTreeMap<String, usize> = BTreeMap::new();
+            for condition in list {
+                *map.entry(condition.trim().to_string()).or_default() += 1;
+            }
+            map
+        };
+        let (before, after) = (count(&self.conditions), count(&other.conditions));
+        let all: BTreeSet<&String> = before.keys().chain(after.keys()).collect();
+        for condition in all {
+            let (a, b) = (
+                before.get(condition).copied().unwrap_or(0),
+                after.get(condition).copied().unwrap_or(0),
+            );
+            if a > b {
+                out.push(format!("condition only in the first: `{condition}`"));
+            } else if b > a {
+                out.push(format!("condition only in the second: `{condition}`"));
+            }
+        }
+        let names: BTreeSet<&String> = self
+            .instrument_settings
+            .keys()
+            .chain(other.instrument_settings.keys())
+            .collect();
+        for name in names {
+            match (
+                self.instrument_settings.get(name),
+                other.instrument_settings.get(name),
+            ) {
+                (Some(a), Some(b)) if a.trim() == b.trim() => {}
+                (Some(a), Some(b)) => out.push(format!(
+                    "setting `{name}`: `{}` -> `{}`",
+                    a.trim(),
+                    b.trim()
+                )),
+                (Some(_), None) => out.push(format!("setting only in the first: `{name}`")),
+                _ => out.push(format!("setting only in the second: `{name}`")),
+            }
+        }
+        out
+    }
 }
 
 #[cfg(test)]
@@ -138,6 +251,7 @@ mod tests {
         TestRecord {
             instrument: "Scope X, serial 123".into(),
             conditions: vec!["supply 5.0 V".into(), "probe x10".into()],
+            instrument_settings: BTreeMap::new(),
             quantity: "output voltage".into(),
             data_file: "run1.csv".into(),
             data_sha256: sha256_hex(data),
@@ -269,6 +383,7 @@ mod tests {
         let r = TestRecord {
             instrument: String::new(),
             conditions: vec![],
+            instrument_settings: BTreeMap::new(),
             quantity: String::new(),
             data_file: String::new(),
             data_sha256: String::new(),
@@ -322,6 +437,63 @@ mod tests {
             TestRecord::from_json(&text),
             Err(LbriError::BadJson(_))
         ));
+    }
+
+    #[test]
+    fn the_settings_of_the_instrument_are_kept_and_an_old_record_keeps_its_json() {
+        let plain = record(b"x");
+        assert!(!plain.to_json().contains("instrument_settings"));
+        let mut set = plain.clone();
+        set.instrument_settings
+            .insert("range".into(), "10 V".into());
+        set.instrument_settings
+            .insert("coupling".into(), "DC".into());
+        assert!(set.check(None).is_empty());
+        assert_eq!(TestRecord::from_json(&set.to_json()).unwrap(), set);
+        set.instrument_settings.insert("probe".into(), "  ".into());
+        let found = set.check(None);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].subject, "instrument_settings");
+        let twice = plain.to_json().replacen(
+            '{',
+            "{\"instrument_settings\":{\"range\":\"1 V\",\"range\":\"10 V\"},",
+            1,
+        );
+        assert!(matches!(
+            TestRecord::from_json(&twice),
+            Err(LbriError::BadJson(_))
+        ));
+    }
+
+    #[test]
+    fn a_repeated_test_is_compared_by_its_setup_and_not_by_its_data() {
+        let mut first = record(b"x");
+        first
+            .instrument_settings
+            .insert("range".into(), "10 V".into());
+        let mut again = first.clone();
+        again.conditions.reverse();
+        again.data_file = "run2.csv".into();
+        again.data_sha256 = sha256_hex(b"other data");
+        again.note = "the second run".into();
+        assert!(first.setup_differences(&again).is_empty());
+        again.instrument = "Scope Y".into();
+        again.quantity = "output current".into();
+        again.conditions = vec!["supply 5.0 V".into(), "probe x1".into()];
+        again
+            .instrument_settings
+            .insert("range".into(), "1 V".into());
+        again
+            .instrument_settings
+            .insert("bandwidth".into(), "20 MHz".into());
+        let differences = first.setup_differences(&again);
+        assert_eq!(differences.len(), 6, "{differences:?}");
+        assert!(differences[0].starts_with("instrument:"));
+        assert!(differences.contains(&"condition only in the first: `probe x10`".to_string()));
+        assert!(differences.contains(&"condition only in the second: `probe x1`".to_string()));
+        assert!(differences.contains(&"setting `range`: `10 V` -> `1 V`".to_string()));
+        assert!(differences.contains(&"setting only in the second: `bandwidth`".to_string()));
+        assert_eq!(again.setup_differences(&first).len(), 6);
     }
 
     #[test]

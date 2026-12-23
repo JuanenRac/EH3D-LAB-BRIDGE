@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **A test record keeps the settings of the instrument and two records can be compared:** the optional `instrument_settings` holds settings by name (a name written twice is refused, and an empty name or value makes the record incomplete), and `same-setup` says what differs in the instrument, the settings, the conditions and the quantity of two complete records (exit 1 when something does). A record without settings has the same JSON and hash as before. 3 new tests.
+
 ### Changed
 
 - Documentation: the At a glance table and the tests badge count the Rust tests together with the base tests, the stack names Rust, and the quick start, testing and build sections describe the Rust code (including that EH3D-COMMON must be cloned beside the repository)
