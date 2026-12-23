@@ -150,6 +150,7 @@ mod tests {
             quantity: "output voltage".into(),
             data_file: "run1.csv".into(),
             data_sha256: "a".repeat(64),
+            instrument_settings: Default::default(),
             note: String::new(),
         }
     }

@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-196-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-199-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.0.9` |
 | Reifegrad | Gerüst |
-| Tests | 196 |
+| Tests | 199 |
 | Technologie-Stack | Rust, Python 3.10+ |
 | Auf echter Hardware | Noch nicht auf Hardware ausgeführt |
 
@@ -52,14 +52,14 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 68 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 128 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Kurven und Protokolle der Tests selbst. |
+| Tests | 🟡 | Die 131 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Kurven und Protokolle der Tests selbst. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
 | Geplante Funktion | 🟠 | Geschrieben: das CSV-Format mit Einheiten, das ohne Gerät abgelehnte Prüfprotokoll, der Vergleich mit Interpolation, Abweichung, Unsicherheit und einem Urteil innerhalb, außerhalb oder nicht eindeutig. Nicht geschrieben: Dateien echter Messgeräte. |
-| Anforderungen | 🟠 | Von den 32 Anforderungen sind 26 umgesetzt, 5 im Prototyp und 1 geplant; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
+| Anforderungen | 🟠 | Von den 32 Anforderungen sind 27 umgesetzt, 4 im Prototyp und 1 geplant; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
 
 ## 🎯 Überblick
 
-* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die eine gemessene Kurve lesen (`import`), mit einer simulierten vergleichen (`compare`) und ein Prüfprotokoll gegen seine Datendatei prüfen (`record`). Es gibt auch den Eintrag aus, der ein Prüfprotokoll im Abschnitt für Protokolle eines technischen Passes (oder mit `--as-check` in der Liste der Prüfungen, die ältere Pässe benutzten) zitiert, und sagt, ob ein Pass es zitiert (`link`, `link-check`): der Eintrag trägt den Hash des Protokolls, sodass ein nach dem Zitieren geändertes Protokoll von einem nie zitierten unterschieden wird. **Geplant:** Dateien echter Messgeräte und eine Art Serveraufgabe.
+* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die eine gemessene Kurve lesen (`import`), mit einer simulierten vergleichen (`compare`) und ein Prüfprotokoll gegen seine Datendatei prüfen (`record`). Es gibt auch den Eintrag aus, der ein Prüfprotokoll im Abschnitt für Protokolle eines technischen Passes (oder mit `--as-check` in der Liste der Prüfungen, die ältere Pässe benutzten) zitiert, und sagt, ob ein Pass es zitiert (`link`, `link-check`): der Eintrag trägt den Hash des Protokolls, sodass ein nach dem Zitieren geändertes Protokoll von einem nie zitierten unterschieden wird. Es sagt auch, ob zwei Protokolle die Prüfung gleich aufbauen (`same-setup`): Messgerät, benannte Einstellungen, Bedingungen und Messgröße. **Geplant:** Dateien echter Messgeräte und eine Art Serveraufgabe.
 
 ## 🧩 Rolle in EH3D
 
@@ -97,7 +97,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Der Code hat 128 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
+Der Code hat 131 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
 
 ## 🏗️ Build und Veröffentlichung
 

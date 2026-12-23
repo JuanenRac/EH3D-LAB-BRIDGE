@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-196-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-199-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.0.9` |
 | Maturity | Scaffolding |
-| Tests | 196 |
+| Tests | 199 |
 | Stack | Rust, Python 3.10+ |
 | On real hardware | Not run on hardware yet |
 
@@ -52,14 +52,14 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures and the 68 tests of the base run in CI and pass. |
-| Tests | 🟡 | 128 tests of the Rust code and the 68 of the base pass on a computer. They use only curves and records made by the tests themselves. |
+| Tests | 🟡 | 131 tests of the Rust code and the 68 of the base pass on a computer. They use only curves and records made by the tests themselves. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
 | Planned function | 🟠 | Written: the CSV format with units, the test record that is rejected without an instrument, the comparison with interpolation, deviation, uncertainty and a verdict that is within, outside or inconclusive. Not written: files of real instruments. |
-| Requirements | 🟠 | Of the 32 requirements, 26 are implemented, 5 are at prototype and 1 are planned; none is validated, and everything has only run on data made by the tests. |
+| Requirements | 🟠 | Of the 32 requirements, 27 are implemented, 4 are at prototype and 1 are planned; none is validated, and everything has only run on data made by the tests. |
 
 ## 🎯 Overview
 
-* **What exists:** a library and a command line, without a window, that read a measured curve (`import`), compare it with a simulated one (`compare`) and check a test record against its data file (`record`). It also prints the entry that cites a test record in the section of records of a technical passport (or, with `--as-check`, in the list of checks that older passports used) and says whether a passport cites it (`link`, `link-check`): the entry carries the hash of the record, so a record changed after it was cited is told apart from one never cited. **Planned:** files of real instruments and a kind of server task.
+* **What exists:** a library and a command line, without a window, that read a measured curve (`import`), compare it with a simulated one (`compare`) and check a test record against its data file (`record`). It also prints the entry that cites a test record in the section of records of a technical passport (or, with `--as-check`, in the list of checks that older passports used) and says whether a passport cites it (`link`, `link-check`): the entry carries the hash of the record, so a record changed after it was cited is told apart from one never cited. It also says whether two records set up the test in the same way (`same-setup`): instrument, settings by name, conditions and quantity. **Planned:** files of real instruments and a kind of server task.
 
 ## 🧩 Role in EH3D
 
@@ -97,7 +97,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-The code has 128 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
+The code has 131 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
 
 ## 🏗️ Build & Release
 
