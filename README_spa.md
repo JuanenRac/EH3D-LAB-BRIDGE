@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen una curva medida de un formato CSV definido (una cabecera que nombra la unidad de cada columna, con una columna de incertidumbre opcional), comprueban un registro de ensayo (instrumento, condiciones, magnitud y el SHA-256 de los datos) y comparan la curva medida con una simulada, dando la desviación de cada punto con su incertidumbre expandida. Una comparación se juzga solo frente a una tolerancia que fija la persona; sin ella dice que no se juzga. Todo se ha ejecutado solo con curvas hechas por sus propias pruebas. Lo que no existe: la lectura de ficheros escritos por instrumentos reales y cualquier control de instrumentos.
+**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen una curva medida de un formato CSV definido (una cabecera que nombra la unidad de cada columna, con una columna de incertidumbre opcional), comprueban un registro de ensayo (instrumento, condiciones, magnitud y el SHA-256 de los datos) y comparan la curva medida con una simulada, dando la desviación de cada punto con su incertidumbre expandida. Una comparación se juzga solo frente a una tolerancia que fija la persona; sin ella dice que no se juzga. Todo se ha ejecutado solo con curvas hechas por sus propias pruebas. Lo que no existe: la lectura de archivos escritos por instrumentos reales y cualquier control de instrumentos.
 
 ---
 
@@ -54,12 +54,12 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
 | Pruebas | 🟡 | Las 131 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo curvas y registros hechos por las propias pruebas. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
-| Función planificada | 🟠 | Escrito: el formato CSV con unidades, el registro de ensayo que se rechaza sin instrumento, la comparación con interpolación, desviación, incertidumbre y un veredicto dentro, fuera o no concluyente. Sin escribir: ficheros de instrumentos reales. |
+| Función planificada | 🟠 | Escrito: el formato CSV con unidades, el registro de ensayo que se rechaza sin instrumento, la comparación con interpolación, desviación, incertidumbre y un veredicto dentro, fuera o no concluyente. Sin escribir: archivos de instrumentos reales. |
 | Requisitos | 🟠 | De los 32 requisitos, 27 están implementados, 4 en prototipo y 1 planificados; ninguno está validado y todo solo se ha ejecutado con datos hechos por las pruebas. |
 
 ## 🎯 Resumen
 
-* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen una curva medida (`import`), la comparan con una simulada (`compare`) y comprueban un registro de ensayo con su fichero de datos (`record`). También imprime la entrada que cita un registro de ensayo en la sección de registros de un pasaporte técnico (o, con `--as-check`, en la lista de comprobaciones que usaban los pasaportes antiguos) y dice si un pasaporte lo cita (`link`, `link-check`): la entrada lleva el hash del registro, así que un registro cambiado tras citarse se distingue de uno nunca citado. También dice si dos registros preparan el ensayo de la misma forma (`same-setup`): instrumento, ajustes por nombre, condiciones y magnitud. **Planificado:** ficheros de instrumentos reales y un tipo de tarea del servidor.
+* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen una curva medida (`import`), la comparan con una simulada (`compare`) y comprueban un registro de ensayo con su archivo de datos (`record`). También imprime la entrada que cita un registro de ensayo en la sección de registros de un pasaporte técnico (o, con `--as-check`, en la lista de comprobaciones que usaban los pasaportes antiguos) y dice si un pasaporte lo cita (`link`, `link-check`): la entrada lleva el hash del registro, así que un registro cambiado tras citarse se distingue de uno nunca citado. También dice si dos registros preparan el ensayo de la misma forma (`same-setup`): instrumento, ajustes por nombre, condiciones y magnitud. **Planificado:** archivos de instrumentos reales y un tipo de tarea del servidor.
 
 ## 🧩 Papel en EH3D
 
@@ -79,7 +79,7 @@ Cómo encajan las partes de este repositorio: quién lo usa, qué contiene y de 
   <img src="images/screens/lab-bridge-01-cli.png" alt="La línea de órdenes importando una curva medida y comparándola con una simulada" width="100%">
 </p>
 
-<p align="center"><em>La línea de órdenes: `import` muestra el resumen y el SHA-256 de una curva medida, y `compare` da la desviación de cada punto con su incertidumbre expandida y un veredicto, aquí dentro de la tolerancia de 0,1 que fija el fichero de ajustes (código de salida 0).</em></p>
+<p align="center"><em>La línea de órdenes: `import` muestra el resumen y el SHA-256 de una curva medida, y `compare` da la desviación de cada punto con su incertidumbre expandida y un veredicto, aquí dentro de la tolerancia de 0,1 que fija el archivo de ajustes (código de salida 0).</em></p>
 
 ## 🚀 Inicio rápido
 
@@ -101,7 +101,7 @@ El código tiene 131 pruebas (`cargo test`) y la base tiene 68 (`python -I -m un
 
 ## 🏗️ Compilación y publicación
 
-La versión vive en el fichero `VERSION` y en `eh3d.project.json`, y cada versión tiene su entrada en [CHANGELOG.md](CHANGELOG.md). `cargo build --release` compila la biblioteca y el programa `eh3d-lab-bridge`; las versiones se publican en GitHub.
+La versión vive en el archivo `VERSION` y en `eh3d.project.json`, y cada versión tiene su entrada en [CHANGELOG.md](CHANGELOG.md). `cargo build --release` compila la biblioteca y el programa `eh3d-lab-bridge`; las versiones se publican en GitHub.
 
 ## 📂 Estructura del repositorio
 
