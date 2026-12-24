@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`--help` and `-h` print the usage and end with 0 (fix).** They printed it on the error output as a wrong use (exit code 2), although the convention of the suite says that `--help` ends with 0.
+
 ### Added
 
 - **A test record keeps the settings of the instrument and two records can be compared:** the optional `instrument_settings` holds settings by name (a name written twice is refused, and an empty name or value makes the record incomplete), and `same-setup` says what differs in the instrument, the settings, the conditions and the quantity of two complete records (exit 1 when something does). A record without settings has the same JSON and hash as before. 3 new tests.

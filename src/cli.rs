@@ -48,6 +48,10 @@ fn read_bytes(path: &Path, limit: u64) -> Result<Vec<u8>, LbriError> {
 
 /// Run the command line with the given arguments (without the program name). Returns the exit code.
 pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        let _ = out.write_all(USAGE.as_bytes());
+        return 0;
+    }
     match dispatch(args, out) {
         Ok(code) => code,
         Err(None) => {
@@ -246,6 +250,12 @@ mod tests {
 
     #[test]
     fn import_prints_the_summary_and_the_hash() {
+        // --help and -h are not a wrong use: the usage goes to the normal output
+        for flag in ["--help", "-h"] {
+            let (code, out, err) = run_args(&[flag]);
+            assert_eq!(code, 0, "{flag}");
+            assert!(!out.is_empty() && err.is_empty(), "{flag}");
+        }
         let dir = tempfile::tempdir().unwrap();
         let f = file(&dir, "m.csv", "x[s],y[V]\n0,1\n1,2\n");
         let (code, out, _) = run_args(&["import", &f]);
