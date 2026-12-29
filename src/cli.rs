@@ -14,7 +14,10 @@ use crate::config::Config;
 use crate::curve::Curve;
 use crate::error::LbriError;
 use crate::record::{sha256_hex, TestRecord};
+use crate::table::{Column, Layout};
+use crate::touchstone::{self, Network, Part};
 use eh3d_cli_kit::text::one_line;
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -23,6 +26,11 @@ const USAGE: &str = "\
 eh3d-lab-bridge [--config FILE] <command>
 
   import <curve.csv>                       read a measured curve (header x[unit],y[unit] and optionally u[unit]) and print its summary and SHA-256
+  from-touchstone <file.sNp> <trace> <db|mag|deg|re|im>
+                                           print one trace of a Touchstone 1.x file (S21 for instance) as a curve in the CSV of this program
+  from-table <file> --x COL --x-unit UNIT --y COL --y-unit UNIT [--u COL] [--delimiter comma|semicolon|tab] [--skip N] [--decimal-comma]
+                                           print two columns of a delimited text file as a curve in the CSV of this program; a column is a number
+                                           from 1 or its name in the line of names, and the layout is the one that is said here, never guessed
   compare <measured.csv> <simulated.csv>   deviation of the measured curve from the simulated one, with its uncertainty, as JSON
   record <record.json> [data.csv]          check a test record (instrument, conditions, quantity, hash); with the data file, check the hash too
   same-setup <first.json> <second.json>    say whether two complete records set up the test in the same way: instrument, settings, conditions, quantity
@@ -109,6 +117,29 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriErro
                 if c.u.is_some() { "yes" } else { "no" }
             );
             let _ = writeln!(out, "sha256: {}", sha256_hex(&raw));
+            Ok(0)
+        }
+        ["from-touchstone", path, trace, part] => {
+            let Some(part) = Part::from_word(part) else {
+                return Err(None);
+            };
+            let ports = touchstone::ports_of(path).ok_or_else(|| {
+                Some(LbriError::BadCurve {
+                    line: 0,
+                    what: "the name of a Touchstone file ends in .s1p to .s32p".into(),
+                })
+            })?;
+            let text = text_of(bytes(path)?)?;
+            let network = Network::parse(&text, ports, &config).map_err(Some)?;
+            let c = network.curve(trace, part).map_err(Some)?;
+            let _ = write!(out, "{}", c.to_csv());
+            Ok(0)
+        }
+        ["from-table", path, options @ ..] => {
+            let layout = layout_of(options).ok_or(None)?;
+            let text = text_of(bytes(path)?)?;
+            let c = layout.curve(&text, &config).map_err(Some)?;
+            let _ = write!(out, "{}", c.to_csv());
             Ok(0)
         }
         ["compare", measured, simulated] => {
@@ -218,6 +249,55 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriErro
         }
         _ => Err(None),
     }
+}
+
+/// The text of a measurement file; bytes that are not text are refused, not replaced.
+fn text_of(raw: Vec<u8>) -> Result<String, Option<LbriError>> {
+    String::from_utf8(raw).map_err(|_| {
+        Some(LbriError::BadCurve {
+            line: 0,
+            what: "the file is not UTF-8 text".into(),
+        })
+    })
+}
+
+/// The layout that the options of `from-table` say, or None when an option is unknown, repeated, without its value or a needed one is missing.
+fn layout_of(options: &[&str]) -> Option<Layout> {
+    let mut values: BTreeMap<&str, &str> = BTreeMap::new();
+    let mut decimal_comma = false;
+    let mut words = options.iter();
+    while let Some(&word) = words.next() {
+        match word {
+            "--decimal-comma" if !decimal_comma => decimal_comma = true,
+            "--x" | "--x-unit" | "--y" | "--y-unit" | "--u" | "--delimiter" | "--skip" => {
+                let value = *words.next()?;
+                if values.insert(word, value).is_some() {
+                    return None;
+                }
+            }
+            _ => return None,
+        }
+    }
+    let delimiter = match values.get("--delimiter").copied() {
+        None | Some("comma") => ',',
+        Some("semicolon") => ';',
+        Some("tab") => '\t',
+        Some(_) => return None,
+    };
+    let skip = match values.get("--skip") {
+        Some(n) => n.parse().ok()?,
+        None => 0,
+    };
+    Some(Layout {
+        delimiter,
+        skip,
+        x: Column::from_word(values.get("--x")?),
+        x_unit: (*values.get("--x-unit")?).to_string(),
+        y: Column::from_word(values.get("--y")?),
+        y_unit: (*values.get("--y-unit")?).to_string(),
+        u: values.get("--u").map(|w| Column::from_word(w)),
+        decimal_comma,
+    })
 }
 
 /// A record from the bytes of its file; bytes that are not text are refused, not replaced.

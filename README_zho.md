@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-199-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-214-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.1.0` |
 | 成熟度 | 脚手架 |
-| 测试 | 199 |
+| 测试 | 214 |
 | 技术栈 | Rust, Python 3.10+ |
 | 真实硬件 | 尚未在硬件上运行 |
 
@@ -52,14 +52,14 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查以及基础部分的 68 个测试都在 CI 中运行并通过。 |
-| 测试 | 🟡 | Rust 代码的 131 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的曲线和记录。 |
+| 测试 | 🟡 | Rust 代码的 146 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的曲线和记录。 |
 | 真实硬件 | 🟠 | 没有在任何机器或电路板上运行过：这里没有任何内容在硬件上试过。 |
 | 计划的功能 | 🟠 | 已编写：带单位的 CSV 格式、没有仪器就被拒绝的试验记录、带插值、偏差、不确定度的比较，以及范围内、范围外或无法判定的结论。未编写：真实仪器的文件。 |
-| 需求 | 🟠 | 在 32 项需求中，27 项已实现，4 项处于原型阶段，1 项仅为计划；没有一项已验证，所有内容都只用测试生成的数据运行过。 |
+| 需求 | 🟠 | 在 36 项需求中，31 项已实现，4 项处于原型阶段，1 项仅为计划；没有一项已验证，所有内容都只用测试生成的数据运行过。 |
 
 ## 🎯 概述
 
-* **已有内容：** 一个无窗口的库和命令行，读取测量曲线（`import`）、与仿真曲线比较（`compare`），并对照数据文件检查试验记录（`record`）。 它还会打印在技术护照的记录部分（加上 `--as-check` 则是旧护照使用的检查列表）中引用试验记录的条目，并说明护照是否引用了它（`link`、`link-check`）：条目带有记录的哈希，因此引用后被修改的记录与从未被引用的记录可以区分。 它还会说明两份记录是否以相同方式设置试验（`same-setup`）：仪器、按名称记录的设置、条件和被测量。 **计划中：** 真实仪器的文件以及一种服务器任务。
+* **已有内容：** 一个无窗口的库和命令行，读取测量曲线（`import`）、与仿真曲线比较（`compare`），并对照数据文件检查试验记录（`record`）。 它还会打印在技术护照的记录部分（加上 `--as-check` 则是旧护照使用的检查列表）中引用试验记录的条目，并说明护照是否引用了它（`link`、`link-check`）：条目带有记录的哈希，因此引用后被修改的记录与从未被引用的记录可以区分。 它还会说明两份记录是否以相同方式设置试验（`same-setup`）：仪器、按名称记录的设置、条件和被测量。 **计划中：** 真实仪器的文件以及一种服务器任务。 Touchstone 1.x 文件中的一条曲线（`from-touchstone`）以及由用户说明版式的分隔文本中的两列（`from-table`）可转换为该 CSV；尚未读取过任何真实仪器写出的文件。测试记录可以保存制造配置文件的引用（`profiles`）。
 
 ## 🧩 在 EH3D 中的角色
 
@@ -89,6 +89,8 @@ EH3D-LAB-BRIDGE 是 EH3D Fabrication Suite 的 PHOENIX 系列的一部分。它�
 cargo build --release
 cargo test
 cargo run -- import <curve.csv>
+cargo run -- from-touchstone <file.s2p> S21 db
+cargo run -- from-table <file.csv> --x TIME --x-unit s --y CH1 --y-unit V
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -97,7 +99,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-代码有 131 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
+代码有 146 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
 
 ## 🏗️ 构建与发布
 

@@ -10,6 +10,8 @@ The bridge between the simulation and the laboratory: it correlates the data set
 
 * Reads a measured curve from one defined CSV format whose header names the unit of each column (optionally with an uncertainty column), with a byte order mark, blank lines and CRLF accepted, and writes it back exactly.
 * Refuses a bad file with the line, a header that uses semicolons or tabs (it says the columns need commas), and too many points.
+* Turns a trace of a Touchstone 1.x file, or two columns of a delimited text whose layout the person says, into that CSV; no file of a real instrument has been read.
+* Keeps in a test record the citations of the manufacturing profiles, without reading the profiles.
 * Checks the record of a test: the instrument, the conditions, the quantity and the SHA-256 of the data; a record without one of them is rejected with a stable code, and changed data gives a hash mismatch.
 * Compares the measured curve with a simulated one by linear interpolation, giving the deviation of every point, where the largest deviation is, and its expanded uncertainty, and judges it only against a tolerance that the settings give (there is no default).
 * Counts the points outside the range of the simulation instead of inventing values, and refuses curves in different units.

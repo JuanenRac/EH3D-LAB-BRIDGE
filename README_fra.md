@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-199-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-214-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.0` |
 | Maturité | Échafaudage |
-| Tests | 199 |
+| Tests | 214 |
 | Pile technique | Rust, Python 3.10+ |
 | Sur du matériel réel | Pas encore exécuté sur du matériel |
 
@@ -52,14 +52,14 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 68 tests de la base tournent dans la CI et réussissent. |
-| Tests | 🟡 | Les 131 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des courbes et des fiches faites par les tests eux-mêmes. |
+| Tests | 🟡 | Les 146 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des courbes et des fiches faites par les tests eux-mêmes. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
 | Fonction prévue | 🟠 | Écrit : le format CSV avec unités, la fiche d'essai refusée sans instrument, la comparaison avec interpolation, écart, incertitude et un verdict dans la tolérance, hors tolérance ou non concluant. Non écrit : les fichiers de vrais instruments. |
-| Exigences | 🟠 | Sur les 32 exigences, 27 sont mises en œuvre, 4 sont au stade de prototype et 1 sont prévues ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
+| Exigences | 🟠 | Sur les 36 exigences, 31 sont mises en œuvre, 4 sont au stade de prototype et 1 sont prévues ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
 
 ## 🎯 Présentation
 
-* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent une courbe mesurée (`import`), la comparent à une courbe simulée (`compare`) et contrôlent une fiche d'essai avec son fichier de données (`record`). Elle affiche aussi l'entrée qui cite une fiche d'essai dans la section des fiches d'un passeport technique (ou, avec `--as-check`, dans la liste des contrôles qu'utilisaient les anciens passeports) et dit si un passeport la cite (`link`, `link-check`) : l'entrée porte le hash de la fiche, de sorte qu'une fiche modifiée après avoir été citée se distingue d'une fiche jamais citée. Elle dit aussi si deux fiches préparent l'essai de la même façon (`same-setup`) : instrument, réglages par nom, conditions et grandeur. **Prévu :** des fichiers de vrais instruments et un type de tâche du serveur.
+* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent une courbe mesurée (`import`), la comparent à une courbe simulée (`compare`) et contrôlent une fiche d'essai avec son fichier de données (`record`). Elle affiche aussi l'entrée qui cite une fiche d'essai dans la section des fiches d'un passeport technique (ou, avec `--as-check`, dans la liste des contrôles qu'utilisaient les anciens passeports) et dit si un passeport la cite (`link`, `link-check`) : l'entrée porte le hash de la fiche, de sorte qu'une fiche modifiée après avoir été citée se distingue d'une fiche jamais citée. Elle dit aussi si deux fiches préparent l'essai de la même façon (`same-setup`) : instrument, réglages par nom, conditions et grandeur. **Prévu :** des fichiers de vrais instruments et un type de tâche du serveur. Une trace d'un fichier Touchstone 1.x (`from-touchstone`) et deux colonnes d'un texte délimité dont la personne indique la disposition (`from-table`) deviennent ce CSV ; aucun fichier écrit par un instrument réel n'a été lu. Un relevé d'essai peut conserver les citations des profils de fabrication (`profiles`).
 
 ## 🧩 Rôle dans EH3D
 
@@ -89,6 +89,8 @@ Il faut Python 3.10 ou plus récent pour les contrôles et une chaîne d'outils 
 cargo build --release
 cargo test
 cargo run -- import <curve.csv>
+cargo run -- from-touchstone <file.s2p> S21 db
+cargo run -- from-table <file.csv> --x TIME --x-unit s --y CH1 --y-unit V
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -97,7 +99,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Le code a 131 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
+Le code a 146 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
 
 ## 🏗️ Compilation et publication
 

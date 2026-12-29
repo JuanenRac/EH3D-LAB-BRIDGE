@@ -142,6 +142,7 @@ fn a_record_made_from_the_clean_file_does_not_accept_the_cut_one() {
         data_sha256: sha256_hex(clean.as_bytes()),
         instrument_settings: Default::default(),
         note: String::new(),
+        profiles: Vec::new(),
     };
     assert!(record.check(Some(clean.as_bytes())).is_empty());
     let cut = format!(

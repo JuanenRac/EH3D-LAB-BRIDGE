@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because nothing of this program has been run with a real instrument or a real bench.
 
-The register has 32 requirements: 27 implemented, 4 prototype, 1 planned and 0 validated. By progress: 27 done, 4 partial, 0 pending and 1 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 36 requirements: 31 implemented, 4 prototype, 1 planned and 0 validated. By progress: 31 done, 4 partial, 0 pending and 1 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -66,3 +66,7 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
 | LBRI-032 | A settings file with bytes that are not UTF-8 text is refused, as a record and a curve are. | implemented | done | host-test | `src/cli::a_settings_file_with_bytes_that_are_not_text_is_refused_and_not_read_with_replacements` | A byte order mark at the start is still accepted. |
+| LBRI-033 | A trace of a Touchstone 1.x file of 1 to 32 ports becomes a curve. | implemented | done | host-test | `src/touchstone::a_two_port_file_is_read_in_the_order_of_the_specification` | Version 2.0 is refused and the noise data is not used; no file of a real instrument has been read. |
+| LBRI-034 | Two columns of a delimited text become a curve, with the layout that the person says. | implemented | done | host-test | `src/table::columns_are_taken_by_name_or_by_place_after_the_lines_that_are_skipped` | No layout of a maker is assumed; no file of a real instrument has been read. |
+| LBRI-035 | A test record keeps the citations of manufacturing profiles, and one without any is written as before. | implemented | done | host-test | `src/record::a_record_keeps_the_citations_of_the_profiles_and_one_without_any_is_written_as_before` | The profile is not read. |
+| LBRI-036 | A synthetic corpus of instrument files reads back as written and no damaged file panics. | implemented | done | simulator | `instrument_corpus::every_file_of_the_synthetic_corpus_reads_back_and_no_damage_panics` | The files are made by the test. |
