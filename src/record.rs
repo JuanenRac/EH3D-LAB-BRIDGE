@@ -11,6 +11,7 @@ use crate::Code;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
+use std::num::NonZeroU32;
 
 /// The configuration and the data of one test.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -38,6 +39,41 @@ pub struct TestRecord {
     /// A free note.
     #[serde(default)]
     pub note: String,
+    /// The manufacturing profiles the tested piece was made under, as `cite` of EH3D-MANUFACTURING-PROFILE writes a citation. A record without any has the same
+    /// JSON and hash as before the field existed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub profiles: Vec<ProfileCitation>,
+}
+
+/// A citation of one content of a manufacturing profile. Nothing here reads the profile: `check-citation` of the profile program judges it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProfileCitation {
+    /// The name of the profile.
+    pub profile: String,
+    /// `machine` or `supplier`.
+    pub kind: String,
+    /// The version the profile says it is, when it says one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<NonZeroU32>,
+    /// The SHA-256 of the content of the profile.
+    pub sha256: String,
+}
+
+impl ProfileCitation {
+    fn is_complete(&self) -> bool {
+        !self.profile.trim().is_empty()
+            && matches!(self.kind.as_str(), "machine" | "supplier")
+            && is_sha256(&self.sha256)
+    }
+}
+
+/// Whether the text is 64 lower-case hexadecimal digits.
+fn is_sha256(text: &str) -> bool {
+    text.len() == 64
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 /// Something wrong in a record.
@@ -157,12 +193,14 @@ impl TestRecord {
                 "the record names no data file",
             );
         }
-        let hex = self.data_sha256.len() == 64
-            && self
-                .data_sha256
-                .bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
-        if !hex {
+        if self.profiles.iter().any(|p| !p.is_complete()) {
+            add(
+                Code::IncompleteRecord,
+                "profiles",
+                "a citation of a profile has no name, a kind that is not machine or supplier, or a hash that is not 64 lower-case hexadecimal digits",
+            );
+        }
+        if !is_sha256(&self.data_sha256) {
             add(
                 Code::IncompleteRecord,
                 "data_sha256",
@@ -256,6 +294,31 @@ mod tests {
             data_file: "run1.csv".into(),
             data_sha256: sha256_hex(data),
             note: String::new(),
+            profiles: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_record_keeps_the_citations_of_the_profiles_and_one_without_any_is_written_as_before() {
+        let mut r = record(b"x");
+        assert!(!r.to_json().contains("profiles"));
+        r.profiles.push(ProfileCitation {
+            profile: "House".into(),
+            kind: "supplier".into(),
+            version: NonZeroU32::new(2),
+            sha256: "a".repeat(64),
+        });
+        assert!(r.check(Some(b"x")).is_empty());
+        assert_eq!(TestRecord::from_json(&r.to_json()).unwrap(), r);
+        for spoil in [0, 1, 2] {
+            let mut bad = r.clone();
+            match spoil {
+                0 => bad.profiles[0].profile = " ".into(),
+                1 => bad.profiles[0].kind = "shop".into(),
+                _ => bad.profiles[0].sha256 = "A".repeat(64),
+            }
+            let subjects: Vec<&str> = bad.check(None).iter().map(|f| f.subject).collect();
+            assert_eq!(subjects, vec!["profiles"], "{spoil}");
         }
     }
 
@@ -388,6 +451,7 @@ mod tests {
             data_file: String::new(),
             data_sha256: String::new(),
             note: String::new(),
+            profiles: Vec::new(),
         };
         let subjects: Vec<&str> = r.check(None).iter().map(|f| f.subject).collect();
         assert_eq!(

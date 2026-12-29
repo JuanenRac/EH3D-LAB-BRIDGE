@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Touchstone and delimited text become curves:** `from-touchstone` turns one trace of a Touchstone 1.x file (1 to 32 ports) into the CSV of this program, and `from-table` does it with two columns of a delimited text whose layout the person says (separator, lines to skip, columns by name or number, units, decimal comma). Version 2.0 of Touchstone is refused. Only public descriptions were used; no file of a real instrument has been read.
+- **A test record keeps the citations of manufacturing profiles** (`profiles`, as `cite` of EH3D-MANUFACTURING-PROFILE writes them); a record without any has the same JSON and hash as before.
+- A pass over a synthetic corpus of instrument files, with a fixed seed. 15 new tests.
+
 ### Changed
 
 - **One word for one thing in the translations:** Spanish says "archivo" (it said "fichero" in places); Chinese says "机器" for the machine. The term the suite already used most was taken; no native speaker reviewed it.

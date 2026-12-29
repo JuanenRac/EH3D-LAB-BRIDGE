@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-199-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-214-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | バージョン | `0.1.0` |
 | 成熟度 | 足場 |
-| テスト | 199 |
+| テスト | 214 |
 | 技術スタック | Rust, Python 3.10+ |
 | 実機での動作 | まだハードウェアでは実行していません |
 
@@ -52,14 +52,14 @@ GPL-3.0-or-later - see LICENSE
 | 領域 | 状態 | ここでの意味 |
 |---|---|---|
 | リポジトリ チェック | 🟡 | リポジトリ チェック、画像のチェック、基盤の 68 件のテストは CI で実行され、通っています。 |
-| テスト | 🟡 | Rust コードの 131 件と基盤の 68 件のテストがコンピューター上で成功します。使うのはテスト自身が作った曲線と記録だけです。 |
+| テスト | 🟡 | Rust コードの 146 件と基盤の 68 件のテストがコンピューター上で成功します。使うのはテスト自身が作った曲線と記録だけです。 |
 | 実機 | 🟠 | どの機械やボードでも実行していません。ここにあるものは、ハードウェア上で試していません。 |
 | 計画中の機能 | 🟠 | 作成済み：単位つきの CSV 形式、計測器がないと拒否される試験記録、補間・偏差・不確かさを使った比較と、範囲内・範囲外・判定不能の結論。未作成：実機の計測器のファイル。 |
-| 要件 | 🟠 | 32 件の要件のうち、27 件は実装済み、4 件はプロトタイプ、1 件は計画段階です。検証済みのものはなく、すべてテストが作ったデータでしか動かしていません。 |
+| 要件 | 🟠 | 36 件の要件のうち、31 件は実装済み、4 件はプロトタイプ、1 件は計画段階です。検証済みのものはなく、すべてテストが作ったデータでしか動かしていません。 |
 
 ## 🎯 概要
 
-* **あるもの：** ウィンドウのないライブラリとコマンドラインで、測定曲線を読み（`import`）、シミュレーション曲線と比べ（`compare`）、試験記録をデータファイルと照合します（`record`）。 技術パスポートの記録セクション（`--as-check` を付けると、以前のパスポートが使っていた検査一覧）で試験記録を引用するエントリを表示し、パスポートがそれを引用しているかを示します（`link`、`link-check`）：エントリには記録のハッシュが入るので、引用後に変更された記録と一度も引用されていない記録を区別できます。 2 つの記録が試験を同じように設定しているか（`same-setup`）も示します：計測器、名前付きの設定、条件、測定量。 **計画中：** 実機の計測器のファイルとサーバーのタスクの一種。
+* **あるもの：** ウィンドウのないライブラリとコマンドラインで、測定曲線を読み（`import`）、シミュレーション曲線と比べ（`compare`）、試験記録をデータファイルと照合します（`record`）。 技術パスポートの記録セクション（`--as-check` を付けると、以前のパスポートが使っていた検査一覧）で試験記録を引用するエントリを表示し、パスポートがそれを引用しているかを示します（`link`、`link-check`）：エントリには記録のハッシュが入るので、引用後に変更された記録と一度も引用されていない記録を区別できます。 2 つの記録が試験を同じように設定しているか（`same-setup`）も示します：計測器、名前付きの設定、条件、測定量。 **計画中：** 実機の計測器のファイルとサーバーのタスクの一種。 Touchstone 1.x ファイルの 1 本のトレース（`from-touchstone`）と、利用者が配置を指定する区切りテキストの 2 列（`from-table`）は、この CSV に変換できます。実際の測定器が書いたファイルは読んでいません。試験記録は製造プロファイルの引用を保持できます（`profiles`）。
 
 ## 🧩 EH3D での役割
 
@@ -89,6 +89,8 @@ EH3D-LAB-BRIDGE は EH3D Fabrication Suite の PHOENIX ファミリーの一部�
 cargo build --release
 cargo test
 cargo run -- import <curve.csv>
+cargo run -- from-touchstone <file.s2p> S21 db
+cargo run -- from-table <file.csv> --x TIME --x-unit s --y CH1 --y-unit V
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -97,7 +99,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 テスト
 
-コードには 131 件のテスト（`cargo test`）、基盤には 68 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
+コードには 146 件のテスト（`cargo test`）、基盤には 68 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
 
 ## 🏗️ ビルドとリリース
 

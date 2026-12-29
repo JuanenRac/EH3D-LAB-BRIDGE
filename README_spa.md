@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-199-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-214-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versión | `0.1.0` |
 | Madurez | Andamiaje |
-| Pruebas | 199 |
+| Pruebas | 214 |
 | Pila tecnológica | Rust, Python 3.10+ |
 | En hardware real | Aún no se ha ejecutado en hardware |
 
@@ -52,14 +52,14 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
-| Pruebas | 🟡 | Las 131 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo curvas y registros hechos por las propias pruebas. |
+| Pruebas | 🟡 | Las 146 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo curvas y registros hechos por las propias pruebas. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
 | Función planificada | 🟠 | Escrito: el formato CSV con unidades, el registro de ensayo que se rechaza sin instrumento, la comparación con interpolación, desviación, incertidumbre y un veredicto dentro, fuera o no concluyente. Sin escribir: archivos de instrumentos reales. |
-| Requisitos | 🟠 | De los 32 requisitos, 27 están implementados, 4 en prototipo y 1 planificados; ninguno está validado y todo solo se ha ejecutado con datos hechos por las pruebas. |
+| Requisitos | 🟠 | De los 36 requisitos, 31 están implementados, 4 en prototipo y 1 planificados; ninguno está validado y todo solo se ha ejecutado con datos hechos por las pruebas. |
 
 ## 🎯 Resumen
 
-* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen una curva medida (`import`), la comparan con una simulada (`compare`) y comprueban un registro de ensayo con su archivo de datos (`record`). También imprime la entrada que cita un registro de ensayo en la sección de registros de un pasaporte técnico (o, con `--as-check`, en la lista de comprobaciones que usaban los pasaportes antiguos) y dice si un pasaporte lo cita (`link`, `link-check`): la entrada lleva el hash del registro, así que un registro cambiado tras citarse se distingue de uno nunca citado. También dice si dos registros preparan el ensayo de la misma forma (`same-setup`): instrumento, ajustes por nombre, condiciones y magnitud. **Planificado:** archivos de instrumentos reales y un tipo de tarea del servidor.
+* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen una curva medida (`import`), la comparan con una simulada (`compare`) y comprueban un registro de ensayo con su archivo de datos (`record`). También imprime la entrada que cita un registro de ensayo en la sección de registros de un pasaporte técnico (o, con `--as-check`, en la lista de comprobaciones que usaban los pasaportes antiguos) y dice si un pasaporte lo cita (`link`, `link-check`): la entrada lleva el hash del registro, así que un registro cambiado tras citarse se distingue de uno nunca citado. También dice si dos registros preparan el ensayo de la misma forma (`same-setup`): instrumento, ajustes por nombre, condiciones y magnitud. **Planificado:** archivos de instrumentos reales y un tipo de tarea del servidor. Una traza de un archivo Touchstone 1.x (`from-touchstone`) y dos columnas de un texto delimitado cuya disposición dice la persona (`from-table`) se convierten en ese CSV; no se ha leído ningún archivo escrito por un instrumento real. Un registro de pruebas puede guardar las citas de los perfiles de fabricación (`profiles`).
 
 ## 🧩 Papel en EH3D
 
@@ -89,6 +89,8 @@ Necesitas Python 3.10 o superior para las comprobaciones y una cadena de herrami
 cargo build --release
 cargo test
 cargo run -- import <curve.csv>
+cargo run -- from-touchstone <file.s2p> S21 db
+cargo run -- from-table <file.csv> --x TIME --x-unit s --y CH1 --y-unit V
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -97,7 +99,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Pruebas
 
-El código tiene 131 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
+El código tiene 146 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
 
 ## 🏗️ Compilación y publicación
 

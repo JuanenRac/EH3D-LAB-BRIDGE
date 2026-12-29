@@ -152,6 +152,7 @@ mod tests {
             data_sha256: "a".repeat(64),
             instrument_settings: Default::default(),
             note: String::new(),
+            profiles: Vec::new(),
         }
     }
 

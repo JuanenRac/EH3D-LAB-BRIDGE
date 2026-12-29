@@ -10,7 +10,9 @@
 //! instrument, the conditions and the SHA-256 of the data. The comparison reports the deviation at every measured point together with its uncertainty and judges
 //! it only against a tolerance that the person sets: no tolerance number is invented here, and without one the verdict is "not judged".
 //!
-//! There is no live control of instruments. Nothing here has been used with a real instrument or bench.
+//! A trace of a Touchstone 1.x file and two columns of a delimited text whose layout the person says can be turned into that CSV.
+//!
+//! There is no live control of instruments. Nothing here has been used with a real instrument or bench, and no file written by one has been read.
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
@@ -22,6 +24,8 @@ pub mod error;
 pub mod link;
 pub mod record;
 pub mod sim;
+pub mod table;
+pub mod touchstone;
 
 pub use curve::Curve;
 pub use error::LbriError;
