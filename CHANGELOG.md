@@ -6,6 +6,10 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- `link` and `link-check` take the data file and refuse a record whose data changed; without it they say that nothing was compared.
+- An entry of the list of checks with another verdict than `recorded` no longer counts as a citation.
+- Large deviations no longer give an empty root mean square, and a deviation too large for a number is marked with `overflow`.
+- The size limit of an input file holds while it is read, and `import` reads the file once.
 - **A result that cannot be written ends with 2 (fix),** instead of 0 with a cut or empty output.
 - **Phases are compared the short way round (fix):** in a curve in `deg`, 180 and -180 are the same angle.
 

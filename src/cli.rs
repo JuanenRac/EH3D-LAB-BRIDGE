@@ -20,7 +20,7 @@ use eh3d_cli_kit::out::CheckedOut;
 use eh3d_cli_kit::text::one_line;
 use std::collections::BTreeMap;
 use std::fs;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::Path;
 
 const USAGE: &str = "\
@@ -36,9 +36,9 @@ eh3d-lab-bridge [--config FILE] <command>
   record <record.json> [data.csv]          check a test record (instrument, conditions, quantity, hash); with the data file, check the hash too
   same-setup <first.json> <second.json>    say whether two complete records set up the test in the same way: instrument, settings, conditions, quantity
                                            (exit 1 and the differences when they do not); data and notes are not compared
-  link <record.json> [--as-check]          print the entry that cites the record in the section `records` of a technical passport (the hash of the record);
+  link <record.json> [data] [--as-check]   print the entry that cites the record in the section `records` of a technical passport (the hash of the record);
                                            with --as-check, the entry of the list of checks that passports made before that section used
-  link-check <record.json> <passport.json> say whether the passport cites the record, or cites it with other content (exit 1 when it does not)
+  link-check <record.json> <passport.json> [data] say whether the passport cites the record, or cites it with other content (exit 1 when it does not)
 
 The tolerance and the uncertainties come only from the settings file; without a tolerance the comparison is not judged.
 Exit codes: 0 done, 1 findings or outside the tolerance, 2 unusable input, 3 compared but not judged (see exit_on_unjudged).
@@ -49,10 +49,17 @@ fn read_bytes(path: &Path, limit: u64) -> Result<Vec<u8>, LbriError> {
         path: path.to_path_buf(),
         source,
     };
-    if fs::metadata(path).map_err(io)?.len() > limit {
+    // the limit holds while reading: a pipe says it has no bytes and a file may grow after it was looked at
+    let mut out = Vec::new();
+    fs::File::open(path)
+        .map_err(io)?
+        .take(limit.saturating_add(1))
+        .read_to_end(&mut out)
+        .map_err(io)?;
+    if out.len() as u64 > limit {
         return Err(LbriError::TooLarge { what: "input file" });
     }
-    fs::read(path).map_err(io)
+    Ok(out)
 }
 
 /// Run the command line with the given arguments (without the program name). Returns the exit code.
@@ -64,7 +71,7 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
         let _ = checked.write_all(USAGE.as_bytes());
         Ok(0)
     } else {
-        dispatch(args, &mut checked)
+        dispatch(args, &mut checked, err)
     };
     let code = match result {
         Ok(code) => code,
@@ -90,7 +97,11 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     }
 }
 
-fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriError>> {
+fn dispatch(
+    args: &[String],
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> Result<i32, Option<LbriError>> {
     let mut args = args.to_vec();
     let mut config = Config::default();
     if args.first().map(String::as_str) == Some("--config") {
@@ -104,8 +115,7 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriErro
         args.drain(..2);
     }
     let bytes = |path: &str| read_bytes(Path::new(path), config.max_file_bytes).map_err(Some);
-    let curve = |path: &str| -> Result<Curve, Option<LbriError>> {
-        let raw = bytes(path)?;
+    let parse = |raw: Vec<u8>| -> Result<Curve, Option<LbriError>> {
         let text = String::from_utf8(raw).map_err(|_| {
             Some(LbriError::BadCurve {
                 line: 0,
@@ -114,11 +124,13 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriErro
         })?;
         Curve::from_csv(&text, &config).map_err(Some)
     };
+    let curve = |path: &str| -> Result<Curve, Option<LbriError>> { parse(bytes(path)?) };
     let rest: Vec<&str> = args.iter().map(String::as_str).collect();
     match rest.as_slice() {
         ["import", path] => {
+            // read once: the hash that is printed is the one of the curve that is summed up
             let raw = bytes(path)?;
-            let c = curve(path)?;
+            let c = parse(raw.clone())?;
             let _ = writeln!(out, "points: {}", c.x.len());
             let _ = writeln!(
                 out,
@@ -226,9 +238,17 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriErro
             let _ = writeln!(out, "# {} differences in the setup", differences.len());
             Ok(if differences.is_empty() { 0 } else { 1 })
         }
-        ["link", path] | ["link", path, "--as-check"] => {
+        ["link", path, tail @ ..]
+            if matches!(tail, [] | ["--as-check"] | [_] | [_, "--as-check"]) =>
+        {
             let record = load_record(&bytes(path)?)?;
-            let text = if rest.len() == 3 {
+            let as_check = tail.last() == Some(&"--as-check");
+            let data = tail.first().filter(|word| **word != "--as-check");
+            let data = data.map(|p| bytes(p)).transpose()?;
+            if !data_agrees(&record, data.as_deref(), err) {
+                return Ok(1);
+            }
+            let text = if as_check {
                 let entry = crate::link::entry(&record).map_err(Some)?;
                 serde_json::to_string_pretty(&entry)
             } else {
@@ -239,8 +259,12 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriErro
             let _ = writeln!(out, "{text}");
             Ok(0)
         }
-        ["link-check", record_path, passport_path] => {
+        ["link-check", record_path, passport_path, tail @ ..] if tail.len() <= 1 => {
             let record = load_record(&bytes(record_path)?)?;
+            let data = tail.first().map(|p| bytes(p)).transpose()?;
+            if !data_agrees(&record, data.as_deref(), err) {
+                return Ok(1);
+            }
             let passport = String::from_utf8(bytes(passport_path)?).map_err(|_| {
                 Some(LbriError::BadJson(
                     "the passport: the file is not UTF-8 text".into(),
@@ -266,6 +290,22 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<LbriErro
         }
         _ => Err(None),
     }
+}
+
+/// Whether the record may be cited with this data file. Without one it warns, as `record` does: nothing was compared.
+fn data_agrees(record: &TestRecord, data: Option<&[u8]>, err: &mut dyn Write) -> bool {
+    let Some(data) = data else {
+        let _ = writeln!(
+            err,
+            "# no data file given: the hash was not compared with any data"
+        );
+        return true;
+    };
+    let findings = record.check(Some(data));
+    for f in &findings {
+        let _ = writeln!(err, "{} [{}]: {}", f.code.as_str(), f.subject, f.message);
+    }
+    findings.is_empty()
 }
 
 /// The text of a measurement file; bytes that are not text are refused, not replaced.
@@ -363,6 +403,31 @@ mod tests {
         let p = dir.path().join(name);
         fs::write(&p, text).unwrap();
         p.to_string_lossy().into_owned()
+    }
+
+    #[test]
+    fn a_record_is_not_cited_with_a_data_file_of_other_content_and_says_when_it_did_not_look() {
+        let dir = tempfile::tempdir().unwrap();
+        let data = file(&dir, "run1.csv", "x[s],y[V]\n0,1\n1,2\n");
+        let other = file(&dir, "other.csv", "x[s],y[V]\n0,1\n1,3\n");
+        let record = serde_json::json!({
+            "instrument": "scope X1, serial 42",
+            "conditions": ["25 C"],
+            "quantity": "output voltage",
+            "data_file": "run1.csv",
+            "data_sha256": sha256_hex(&fs::read(&data).unwrap()),
+        });
+        let record = file(&dir, "record.json", &record.to_string());
+        let (code, out, err) = run_args(&["link", &record]);
+        assert_eq!(code, 0, "{err}");
+        assert!(err.contains("no data file given"), "{err}");
+        assert!(out.contains("record_sha256"), "{out}");
+        let (code, _, err) = run_args(&["link", &record, &data, "--as-check"]);
+        assert_eq!((code, err.as_str()), (0, ""));
+        let (code, out, err) = run_args(&["link", &record, &other]);
+        assert_eq!((code, out.as_str()), (1, ""), "{err}");
+        let passport = file(&dir, "passport.json", "{}");
+        assert_eq!(run_args(&["link-check", &record, &passport, &other]).0, 1);
     }
 
     #[test]

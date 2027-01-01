@@ -124,7 +124,8 @@ pub fn link_status(passport_text: &str, record: &TestRecord) -> Result<Link, Lbr
         changed = true;
     }
     for check in &passport.checks {
-        if check.name != wanted.name {
+        // an entry that says anything else than `recorded` does not cite the record
+        if check.name != wanted.name || check.verdict != VERDICT {
             continue;
         }
         if check.report_sha256 == wanted.report_sha256 {
@@ -160,6 +161,18 @@ mod tests {
         format!(
             r#"{{"project":"b","tools":[],"inputs":[],"outputs":[],"checks":[{entries}],"limitations":[],"pending":[],"future_field":1}}"#
         )
+    }
+
+    #[test]
+    fn an_old_entry_with_another_verdict_does_not_cite_the_record() {
+        let r = record();
+        let mut old = entry(&r).unwrap();
+        old.verdict = "fail".into();
+        let json = serde_json::to_string(&old).unwrap();
+        assert_eq!(
+            link_status(&passport_with(&json), &r).unwrap(),
+            Link::NotCited
+        );
     }
 
     #[test]
