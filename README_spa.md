@@ -52,7 +52,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
-| Pruebas | 🟡 | Las 148 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo curvas y registros hechos por las propias pruebas. |
+| Pruebas | 🟡 | Las 150 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo curvas y registros hechos por las propias pruebas. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
 | Función planificada | 🟠 | Escrito: el formato CSV con unidades, el registro de ensayo que se rechaza sin instrumento, la comparación con interpolación, desviación, incertidumbre y un veredicto dentro, fuera o no concluyente. Sin escribir: archivos de instrumentos reales. |
 | Requisitos | 🟠 | De los 36 requisitos, 31 están implementados, 4 en prototipo y 1 planificados; ninguno está validado y todo solo se ha ejecutado con datos hechos por las pruebas. |
@@ -99,7 +99,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Pruebas
 
-El código tiene 148 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
+El código tiene 150 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
 
 ## 🏗️ Compilación y publicación
 

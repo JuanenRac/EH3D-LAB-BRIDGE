@@ -71,6 +71,9 @@ pub struct Comparison {
     pub coverage: f64,
     /// The judgement of the whole comparison.
     pub verdict: Verdict,
+    /// A deviation did not fit in a number: a figure above that is `null` was compared and is too large to be written.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub overflow: bool,
 }
 
 fn judge(deviation: f64, expanded: Option<f64>, tolerance: Option<f64>) -> Verdict {
@@ -163,14 +166,20 @@ pub fn compare(
             _ => Some(p),
         })
         .map(|p| p.x);
-    let rms_deviation = (n > 0).then(|| {
-        (points
-            .iter()
-            .map(|p| p.deviation * p.deviation)
-            .sum::<f64>()
-            / n as f64)
-            .sqrt()
+    let rms_deviation = max_abs_deviation.map(|largest| {
+        let rms = |scale: f64| {
+            let sum: f64 = points.iter().map(|p| (p.deviation / scale).powi(2)).sum();
+            (sum / n as f64).sqrt() * scale
+        };
+        // the squares of large deviations do not fit although their root mean square does
+        let plain = rms(1.0);
+        if plain.is_finite() || !largest.is_finite() {
+            plain
+        } else {
+            rms(largest)
+        }
     });
+    let overflow = points.iter().any(|p| !p.deviation.is_finite());
     let measured_points = n + outside_range;
     let coverage = if measured_points == 0 {
         0.0
@@ -199,6 +208,7 @@ pub fn compare(
         max_abs_deviation,
         max_abs_deviation_at,
         rms_deviation,
+        overflow,
         tolerance: config.tolerance,
         coverage_factor: config.coverage_factor,
         coverage,
