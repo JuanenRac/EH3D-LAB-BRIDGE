@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.2] - Links that check the data they cite
+
+**Verification:** `link` and `link-check` take the data file and refuse a record whose data changed.
+
+**Fixes:** large deviations, phases compared the short way round, size limits and results that cannot be written.
+
 ### Fixed
 
 - `link` and `link-check` take the data file and refuse a record whose data changed; without it they say that nothing was compared.
