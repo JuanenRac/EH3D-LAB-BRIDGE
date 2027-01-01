@@ -16,6 +16,7 @@ use crate::error::LbriError;
 use crate::record::{sha256_hex, TestRecord};
 use crate::table::{Column, Layout};
 use crate::touchstone::{self, Network, Part};
+use eh3d_cli_kit::out::CheckedOut;
 use eh3d_cli_kit::text::one_line;
 use std::collections::BTreeMap;
 use std::fs;
@@ -56,11 +57,16 @@ fn read_bytes(path: &Path, limit: u64) -> Result<Vec<u8>, LbriError> {
 
 /// Run the command line with the given arguments (without the program name). Returns the exit code.
 pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
-    if args.iter().any(|a| a == "--help" || a == "-h") {
-        let _ = out.write_all(USAGE.as_bytes());
-        return 0;
-    }
-    match dispatch(args, out) {
+    // a result cut short by a full disk or a closed pipe is not a result
+    let mut checked = CheckedOut::new(out);
+    let help = args.iter().any(|a| a == "--help" || a == "-h");
+    let result = if help {
+        let _ = checked.write_all(USAGE.as_bytes());
+        Ok(0)
+    } else {
+        dispatch(args, &mut checked)
+    };
+    let code = match result {
         Ok(code) => code,
         Err(None) => {
             let _ = err.write_all(USAGE.as_bytes());
@@ -68,6 +74,17 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
         }
         Err(Some(error)) => {
             let _ = writeln!(err, "error: {}", one_line(&error.to_string()));
+            2
+        }
+    };
+    match checked.finish() {
+        Ok(()) => code,
+        Err(error) => {
+            let _ = writeln!(
+                err,
+                "error: the result could not be written: {}",
+                one_line(&error.to_string())
+            );
             2
         }
     }
@@ -310,6 +327,26 @@ fn load_record(raw: &[u8]) -> Result<TestRecord, Option<LbriError>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A writer whose writes fail, as a full disk or a closed pipe.
+    struct Broken;
+
+    impl Write for Broken {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::Error::other("no room"))
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn a_result_that_cannot_be_written_ends_with_the_exit_code_2() {
+        let mut err = Vec::new();
+        let code = run(&["--help".to_string()], &mut Broken, &mut err);
+        assert_eq!(code, 2);
+    }
 
     fn run_args(args: &[&str]) -> (i32, String, String) {
         let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();

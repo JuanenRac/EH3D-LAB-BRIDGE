@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A result that cannot be written ends with 2 (fix),** instead of 0 with a cut or empty output.
+- **Phases are compared the short way round (fix):** in a curve in `deg`, 180 and -180 are the same angle.
+
 ## [0.1.1] - Lab Bridge: instrument files, profile citations and fixes
 
 ### Added

@@ -89,6 +89,20 @@ fn judge(deviation: f64, expanded: Option<f64>, tolerance: Option<f64>) -> Verdi
     }
 }
 
+/// An angle in degrees moved by whole turns to the turn around zero.
+fn wrap_degrees(angle: f64) -> f64 {
+    angle - 360.0 * (angle / 360.0).round()
+}
+
+/// The curve of angles with no jump of a turn between two neighbours, so that it is interpolated along the short way.
+fn unwrapped(curve: &Curve) -> Curve {
+    let mut out = curve.clone();
+    for i in 1..out.y.len() {
+        out.y[i] = out.y[i - 1] + wrap_degrees(out.y[i] - out.y[i - 1]);
+    }
+    out
+}
+
 /// Compare `measured` with `simulated`.
 pub fn compare(
     measured: &Curve,
@@ -105,8 +119,12 @@ pub fn compare(
     }
     let mut points = Vec::new();
     let mut outside_range = 0;
+    // a phase goes round: 180 and -180 degrees are the same angle
+    let angles = measured.y_unit == "deg";
+    let turned = angles.then(|| unwrapped(simulated));
+    let curve = turned.as_ref().unwrap_or(simulated);
     for i in 0..measured.x.len() {
-        let Some(sim) = simulated.at(measured.x[i]) else {
+        let Some(sim) = curve.at(measured.x[i]) else {
             outside_range += 1;
             continue;
         };
@@ -122,7 +140,11 @@ pub fn compare(
             (Some(a), Some(b)) => Some(config.coverage_factor * (a * a + b * b).sqrt()),
             _ => None,
         };
-        let deviation = measured.y[i] - sim;
+        let (sim, deviation) = if angles {
+            (wrap_degrees(sim), wrap_degrees(measured.y[i] - sim))
+        } else {
+            (sim, measured.y[i] - sim)
+        };
         points.push(Point {
             x: measured.x[i],
             measured: measured.y[i],
@@ -190,6 +212,21 @@ mod tests {
 
     fn curve(text: &str) -> Curve {
         Curve::from_csv(text, &Config::default()).unwrap()
+    }
+
+    #[test]
+    fn a_phase_that_passes_from_180_to_minus_180_is_the_same_angle() {
+        let sim = curve("x[Hz],y[deg]\n0,179.9\n10,-179.9\n");
+        let measured = curve("x[Hz],y[deg]\n5,180\n10,180\n");
+        let cfg = Config {
+            tolerance: Some(2.0),
+            measurement_uncertainty: Some(0.01),
+            simulation_uncertainty: Some(0.01),
+            ..Config::default()
+        };
+        let result = compare(&measured, &sim, &cfg).unwrap();
+        assert_eq!(result.verdict, Verdict::Within, "{:?}", result.points);
+        assert!(result.max_abs_deviation.unwrap() < 0.2);
     }
 
     #[test]
